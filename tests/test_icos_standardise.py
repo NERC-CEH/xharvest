@@ -242,7 +242,10 @@ def test_missing_sidecar_raises(icos_raw):
 
 
 @pytest.mark.parametrize("group", GROUPS)
-def test_to_netcdf_round_trips(icos_raw, tmp_path, group):
+def test_to_netcdf_round_trips(icos_raw, tmp_path, group, monkeypatch):
+    monkeypatch.setattr(
+        "xharvest.icos._pipeline.utc_now", lambda: "2026-01-01T00:00:00Z"
+    )
     out = to_netcdf(icos_raw, tmp_path / "out" / f"{group}.nc", group)
     expected = standardise(icos_raw, group)
     with xr.open_dataset(out) as ds:

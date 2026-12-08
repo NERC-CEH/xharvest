@@ -213,11 +213,14 @@ def test_sites_with_different_parameters(cosmos_raw):
     assert ds.snow.sel(site="ALIC1").isnull().all()
 
 
-def test_netcdf_round_trip(cosmos_raw, tmp_path):
+def test_netcdf_round_trip(cosmos_raw, tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "xharvest.cosmos._pipeline.utc_now", lambda: "2026-01-01T00:00:00Z"
+    )
     out = to_netcdf(cosmos_raw, tmp_path / "out" / "cosmos.nc")
     expected = standardise(cosmos_raw)
     with xr.open_dataset(out) as got:
-        xr.testing.assert_identical(got.drop_attrs(), expected.drop_attrs())
+        xr.testing.assert_identical(got, expected)
         assert got.cosmos_vwc.attrs["units"] == "%"
         assert got.time.encoding["units"] == got.time_bounds.encoding["units"]
         assert "time_bounds" in got.coords
