@@ -1647,10 +1647,11 @@ wheels = [
 
 [[package]]
 name = "ukceh-catena"
-version = "0.5.0.dev0"
-source = { git = "https://github.com/NERC-CEH/catena?branch=main#d64ec334ea7d095d276a6478e5989cd7ff1ab365" }
+version = "0.5.0"
+source = { git = "https://github.com/NERC-CEH/catena?rev=v0.5.0#9233fd2ae0a5161781d701849a84695da3c1cdef" }
 dependencies = [
     { name = "apache-hamilton" },
+    { name = "cloudpickle" },
     { name = "dask" },
     { name = "netcdf4" },
     { name = "numpy" },
@@ -1840,7 +1841,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.17.4" },
     { name = "rust-just", specifier = ">=1.57.0" },
-    { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?branch=main" },
+    { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?rev=v0.5.0" },
     { name = "xharvest", extras = ["all"] },
     { name = "zensical", specifier = ">=0.0.52" },
 ]
@@ -1854,7 +1855,7 @@ test = [
     { name = "coverage", specifier = ">=7.15.2" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?branch=main" },
+    { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?rev=v0.5.0" },
     { name = "xharvest", extras = ["all"] },
 ]
 
