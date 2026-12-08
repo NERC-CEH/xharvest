@@ -96,12 +96,9 @@ bump:
 release: _on-pushed-main pre-release
   v=$(uv version --short)
   [[ $v != *dev* ]] || { echo "refusing to release dev version $v" >&2; exit 1; }
-  if [[ $v =~ (a|b|rc)[0-9]+$ ]]; then
-    pre=--prerelease
-  else
-    pre=
-    just check-release-deps
-  fi
+  just check-release-deps
+  pre=
+  [[ ! $v =~ (a|b|rc)[0-9]+$ ]] || pre=--prerelease
   git tag -a "v$v" -m "v$v"
   git push origin "v$v"
   gh release create "v$v" --verify-tag --generate-notes $pre
@@ -121,24 +118,95 @@ _on-pushed-main:
     || { echo "main differs from origin/main" >&2; exit 1; }
   gh auth status >/dev/null || { echo "gh is not logged in" >&2; exit 1; }
 
-# Dependency groups are not checked: users never install them.
-[doc('Refuse pre-release runtime dependencies')]
+# Checks the runtime dependencies and extras of the version in pyproject.toml;
+# dependency groups are not checked, since users never install them.
+# A stable version cannot allow a pre-release.
+# Users install the tag, so its pyproject.toml must name the code it was tested
+# with: a git source must be pinned to a tag, or for a pre-release to a commit,
+# never a branch, and a stable release cannot pin a pre-release tag. Path
+# sources are refused, url (archive) sources allowed.
+[doc('Refuse runtime dependencies this release cannot name')]
 [group('release')]
 check-release-deps:
   #!/usr/bin/env -S uv run --quiet --no-project --with packaging python
+  import re
+  import subprocess
   import sys
   import tomllib
+  from functools import cache
 
   from packaging.requirements import Requirement
+  from packaging.utils import canonicalize_name
+  from packaging.version import InvalidVersion, Version
 
-  project = tomllib.load(open("pyproject.toml", "rb"))["project"]
+  pyproject = tomllib.load(open("pyproject.toml", "rb"))
+  project = pyproject["project"]
+  stable = not Version(project["version"]).is_prerelease
   deps = project.get("dependencies", [])
   for extra in project.get("optional-dependencies", {}).values():
       deps += extra
 
-  pre = [d for d in deps if Requirement(d).specifier.prereleases]
-  if pre:
-      sys.exit(
-          "a stable release cannot depend on pre-releases:\n"
-          + "\n".join(f"  {d}" for d in pre)
+  errors = []
+  if stable:
+      errors += [
+          f"  {d}: allows a pre-release"
+          for d in deps
+          if Requirement(d).specifier.prereleases
+      ]
+
+  @cache
+  def remote_refs(url):
+      """Return the tags and branches of a git remote, or None if unreachable."""
+      out = subprocess.run(
+          ["git", "ls-remote", "--tags", "--heads", url.removeprefix("git+")],
+          capture_output=True,
+          text=True,
       )
+      if out.returncode:
+          return None
+      refs = [line.split("\t")[1].removesuffix("^{}") for line in out.stdout.splitlines()]
+      tags = {r.removeprefix("refs/tags/") for r in refs if r.startswith("refs/tags/")}
+      heads = {r.removeprefix("refs/heads/") for r in refs if r.startswith("refs/heads/")}
+      return tags, heads
+
+  def is_prerelease(tag):
+      try:
+          return Version(tag).is_prerelease
+      except InvalidVersion:
+          return False
+
+  def git_error(source):
+      """Return why a git source cannot be released, or None."""
+      ref = source.get("rev") or source.get("tag")
+      if ref is None:
+          return f"git source follows {source.get('branch', 'the default branch')}"
+      refs = remote_refs(source["git"])
+      if refs is None:
+          return f"cannot list the refs of {source['git']}"
+      tags, heads = refs
+      if ref in tags:
+          if stable and is_prerelease(ref):
+              return f"git source pinned to pre-release tag {ref}"
+          return None
+      if ref in heads:
+          return f"git source follows branch {ref}"
+      if not re.fullmatch(r"[0-9a-f]{7,40}", ref):
+          return f"{ref} is not a tag, branch or commit of {source['git']}"
+      if stable:
+          return f"git source pinned to commit {ref}, not a tag"
+      return None
+
+  names = {canonicalize_name(Requirement(d).name) for d in deps}
+  sources = pyproject.get("tool", {}).get("uv", {}).get("sources", {})
+  for name, entries in sources.items():
+      if canonicalize_name(name) not in names:
+          continue
+      for source in entries if isinstance(entries, list) else [entries]:
+          if "path" in source:
+              errors.append(f"  {name}: path source, which users of the tag lack")
+          elif "git" in source and (error := git_error(source)):
+              errors.append(f"  {name}: {error}")
+
+  if errors:
+      errors = dict.fromkeys(errors)
+      sys.exit(f"v{project['version']} cannot depend on these:\n" + "\n".join(errors))
