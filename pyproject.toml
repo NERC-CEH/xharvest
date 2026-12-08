@@ -1,5 +1,6 @@
+# `just bump` keeps this in step with the uv-pre-commit rev.
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
+requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
 
 [project]
@@ -25,13 +26,13 @@ keywords = []
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
+  # CI tests exactly the Pythons listed here.
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
 ]
 
 [project.urls]
-Homepage = "https://nerc-ceh.github.io/xharvest"
 Repository = "https://github.com/NERC-CEH/xharvest"
 Documentation = "https://nerc-ceh.github.io/xharvest"
 
@@ -53,12 +54,7 @@ xharvest = "xharvest.cli:main"
 [project.entry-points."catena.modules"]
 cosmos = "xharvest.cosmos.nodes"
 
-# These bounds are floors, not pins: `uv sync` already resolves to the newest
-# version each one allows, so raising them changes nothing for anyone. Do not
-# "freshen" them, by hand or by bot. They exist only to stop resolution
-# reaching for something ancient, and `[tool.uv] exclude-newer` below means a
-# floor above the version that existed a week ago fails resolution outright.
-# So these want to be low. Raise one only to reach a feature you need.
+# Floors, not pins: raise one only for a feature you need, never past `exclude-newer`.
 [dependency-groups]
 dev = [
     "pre-commit>=4.6.1",
@@ -85,6 +81,10 @@ test = [
     "pytest-cov>=7.1.0",
 ]
 
+# The import name, which uv_build would otherwise derive from `name`.
+[tool.uv.build-backend]
+module-name = "xharvest"
+
 [tool.pytest]
 testpaths = ["tests"]
 # Tests marked `live` call real provider APIs; run them with `just test-live`.
@@ -98,12 +98,9 @@ include = ["src/", "tests/"]
 
 [tool.ruff]
 line-length = 88
-indent-width = 4
-target-version = "py312"
 
 [tool.ruff.lint]
-# Ruff broadened its default rule set in 0.16, so always select explicitly:
-# that way a version bump cannot change which rules apply.
+# Explicit, so a ruff upgrade cannot change which rules apply.
 select = [
     "E",   # pycodestyle errors
     "D",   # pydocstyle
@@ -118,17 +115,15 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Exempt tests from docstring requirements.
-"tests/**" = ["D", "E501"]
+# Docstrings are required in the package only.
+"!src/**" = ["D"]
+"tests/**" = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.uv]
-# Resolve against the index as it was a week ago, so a same-day release cannot
-# break a fresh `uv sync`. Note the corollary: a lower bound in
-# [dependency-groups] must be at or below the version that existed a week ago,
-# or resolution fails outright.
+# A same-day release cannot break `uv sync`; every floor above must predate the cutoff.
 exclude-newer = "1 week"
 # Exempt xarray-annotated and dotdoc from the cutoff: same maintainer, and their
 # releases are worth picking up the day they land, because the contracts and the

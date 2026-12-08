@@ -51,26 +51,11 @@ nav = [
   ] },
 ]
 
-# Math rendering with KaTeX.
-#
-# `pymdownx.arithmatex` with `generic = true` (see below) leaves the maths as
-# inert `\(...\)` / `\[...\]` markup for a client-side renderer to pick up.
-# `_static/js/katex.js` is that glue: it hooks zensical's `document$` observable
-# so maths is re-rendered after each instant-navigation page swap, not just on
-# the initial load. It must be listed *before* the KaTeX bundles -- the
-# subscription is only registered here, and fires later, by which point
-# `renderMathInElement` is defined.
-#
-# Delete all three blocks below (plus `arithmatex`) if the docs have no maths.
 extra_javascript = [
-    "_static/js/katex.js",
-    "https://unpkg.com/katex@0/dist/katex.min.js",
-    "https://unpkg.com/katex@0/dist/contrib/auto-render.min.js",
     # Copied from the `termynal` package, for mkdocs-typer2's `:termynal:` output.
     "assets/termynal.js",
 ]
 extra_css = [
-    "https://unpkg.com/katex@0/dist/katex.min.css",
     "assets/termynal.css",
 ]
 
@@ -124,10 +109,6 @@ link = "https://github.com/NERC-CEH"
 [project.markdown_extensions.toc]
 permalink = true
 toc_depth = 3
-[project.markdown_extensions.pymdownx.arithmatex]
-# `generic = true` emits renderer-agnostic markup for KaTeX to pick up at
-# runtime -- see the `extra_javascript` comment above.
-generic = true
 [project.markdown_extensions.pymdownx.betterem]
 [project.markdown_extensions.pymdownx.caret]
 [project.markdown_extensions.pymdownx.details]
