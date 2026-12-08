@@ -1,4 +1,4 @@
-"""Calls the real ICOS Carbon Portal. Run with ``just test-live``.
+"""Calls the real ICOS Carbon Portal. Run with `just test-live`.
 
 Downloads UK-AMo's whole ETC L2 archive (about 85 MB) once. Its SHA-256 has both
 `+` and `/`, so this also checks `fetch` compares hashes in the portal's form.

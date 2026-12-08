@@ -8,9 +8,9 @@ The windows are chosen so the fixtures cover what the tests rely on:
 
 - MOORH has snow days from 2025-01-05 to 2025-01-13;
 - the two sites' windows differ, so combining them pads each with NaN;
-- ``tdt3_vwc`` is entirely null at ALIC1, which has no TDT sensor 3;
-- ``albedo`` is aggregated over 4 hours, not the whole day;
-- ``snow`` is instantaneous.
+- `tdt3_vwc` is entirely null at ALIC1, which has no TDT sensor 3;
+- `albedo` is aggregated over 4 hours, not the whole day;
+- `snow` is instantaneous.
 """
 
 import json
