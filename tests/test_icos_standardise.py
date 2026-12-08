@@ -1,7 +1,7 @@
 import csv
 import io
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -270,3 +270,68 @@ def test_to_netcdf_round_trips(icos_raw, tmp_path, group, monkeypatch):
     expected = standardise(icos_raw, group)
     with xr.open_dataset(out) as ds:
         xr.testing.assert_identical(ds.reset_coords(), expected.reset_coords())
+
+
+def _rewrite_values(rewrite_archive, path, dest, changes):
+    # Rewrite the first occurrence of each `(variable, old)` value to `new`.
+    dest.parent.mkdir(exist_ok=True)
+    pending = dict(changes)
+
+    def change(text):
+        rows = list(csv.reader(io.StringIO(text)))
+        for row in rows[1:]:
+            if (row[3], row[4]) in pending:
+                row[4] = pending.pop((row[3], row[4]))
+        assert not pending, pending
+        out = io.StringIO()
+        csv.writer(out, lineterminator="\n").writerows(rows)
+        return out.getvalue()
+
+    rewrite_archive(path, dest, "_ANCILLARY_", change)
+    sidecar_path(dest).write_bytes(sidecar_path(path).read_bytes())
+    return dest
+
+
+@pytest.mark.parametrize(
+    ("group", "name", "term", "written", "expected"),
+    [
+        ("BIOMASS", "BIOMASS_ORGAN", "Total AG", "total AG", "Total AG"),
+        ("BIOMASS", "BIOMASS_ORGAN", "Total AG", "Total aboveground", "Total AG"),
+        ("BIOMASS", "BIOMASS_ORGAN", "Total AG", "Fine Wood", "Fine Wood"),
+        ("BIOMASS", "BIOMASS_VEGTYPE", "Evergreen Tree", "Herb", "Herb / Forb"),
+        (
+            "SOIL_TEX",
+            "SOIL_TEX_PROFILE_ZERO_REF",
+            "Top of surface",
+            "Top of Surface",
+            "Top of surface",
+        ),
+    ],
+)
+def test_list_qualifiers_take_the_vocabularys_terms(
+    icos_raw, rewrite_archive, tmp_path, group, name, term, written, expected
+):
+    har = _by_site(icos_raw)["DE-Har"]
+    dest = _rewrite_values(
+        rewrite_archive, har, tmp_path / "x" / har.name, {(name, term): written}
+    )
+    before = Counter(standardise([har], group)[name].values)
+    after = Counter(standardise([dest], group)[name].values)
+    before[term] -= 1
+    before[expected] += 1
+    assert +after == +before
+
+
+def test_free_text_qualifiers_are_kept_as_written(icos_raw, rewrite_archive, tmp_path):
+    amo = _by_site(icos_raw)["UK-AMo"]
+    raw = _raw_entries(amo)
+    approach = next(
+        e["LAI_APPROACH"] for (g, _), e in raw.items() if e.get("LAI_APPROACH")
+    )
+    dest = _rewrite_values(
+        rewrite_archive,
+        amo,
+        tmp_path / "x" / amo.name,
+        {("LAI_APPROACH", approach): "total AG"},
+    )
+    assert "total AG" in standardise([dest], "LAI").LAI_APPROACH.values

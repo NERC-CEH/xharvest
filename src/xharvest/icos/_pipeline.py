@@ -76,6 +76,15 @@ volume for `%vol`) is not part of the CF unit; it is in each variable's
 description, and the original string is kept as `provider_units`.
 """
 
+SYNONYMS = {
+    ("BIOM_ORGAN", "Total aboveground"): "Total AG",
+    ("STATISTIC", "50th Percentile"): "Median - 50th Percentile",
+    ("VEGTYPE", "Herb"): "Herb / Forb",
+    ("VEGTYPE", "Annual Herb"): "Annual Herb / Forb",
+}
+"""Qualifier values outside the controlled vocabulary, by list, and the term each
+is taken to mean. Each is a judgement; see `vocabulary_entries`."""
+
 NUMERIC_QUALIFIER_UNITS = {"cm", "days", "integer number", "decimal number"}
 """Dictionary units of qualifiers kept as numbers rather than strings."""
 
@@ -85,6 +94,7 @@ BIOMASS_UNITS = {"kgDM m-2": "BIOMASS", "gC m-2": "BIOMASS_C"}
 TITLE = "ICOS ecosystem station ancillary data: {}"
 
 _DATE = re.compile(r"_DATE(_START|_END)?$")
+_LIST = re.compile(r"^LIST\((.+)\)$")
 
 
 @dataclass(frozen=True)
@@ -96,11 +106,14 @@ class ArchiveText:
         site_info: The station's site metadata, in BIF.
         dictionary: `BIF_Ancillary_Variables.csv`: the description and unit of
             every ancillary variable.
+        vocabulary: `BIF_ControlledVocabulary.csv`: the terms of each list a
+            qualifier's values are meant to come from.
     """
 
     ancillary: str
     site_info: str
     dictionary: str
+    vocabulary: str
 
 
 @dataclass(frozen=True)
@@ -148,6 +161,7 @@ def _read_archive(path: Path) -> ArchiveText:
             ancillary=read(r"_ANCILLARY_(INTERIM_)?L2\.csv$"),
             site_info=read(r"_SITEINFO_(INTERIM_)?L2\.csv$"),
             dictionary=read(r"^BIF_Ancillary_Variables\.csv$"),
+            vocabulary=read(r"^BIF_ControlledVocabulary\.csv$"),
         )
 
 
@@ -217,7 +231,7 @@ def retrievals(archive_paths: list[Path]) -> dict[Path, Retrieval]:
 
 @tag(action="reads")
 def archive_texts(archive_paths: list[Path]) -> dict[Path, ArchiveText]:
-    """Read the ancillary file, site metadata and variable dictionary, as text.
+    """Read the ancillary file, site metadata, dictionary and vocabulary, as text.
 
     The archives are read in place, without extracting them.
 
@@ -269,6 +283,26 @@ def dictionaries(
             )
             for row in rows
         }
+    return result
+
+
+@tag(action="reads")
+def vocabularies(
+    archive_texts: dict[Path, ArchiveText],
+) -> dict[Path, dict[str, list[str]]]:
+    """Read each archive's controlled vocabulary: the terms of each list, by name.
+
+    A list is named as the dictionary names it in a qualifier's unit, without
+    `LIST(...)`, e.g. `BIOM_ORGAN` for `LIST(BIOM_ORGAN)`.
+    """
+    result = {}
+    for path, text in archive_texts.items():
+        terms: dict[str, list[str]] = {}
+        for row in csv.DictReader(io.StringIO(text.vocabulary)):
+            match = _LIST.match(row["LIST GROUP"].strip())
+            if match:
+                terms.setdefault(match[1], []).append(row["LIST VARIABLE"].strip())
+        result[path] = terms
     return result
 
 
@@ -341,6 +375,50 @@ def split_biomass(
     return result
 
 
+@tag(action="interprets")
+def vocabulary_entries(
+    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
+    dictionaries: dict[Path, dict[str, Entry]],
+    vocabularies: dict[Path, dict[str, list[str]]],
+) -> dict[Path, dict[str, list[dict[str, str]]]]:
+    """Write each list qualifier's value as the controlled vocabulary's term.
+
+    A qualifier whose dictionary unit is a list, e.g. `BIOMASS_ORGAN` with
+    `LIST(BIOM_ORGAN)`, is meant to take one of that list's terms, but is free
+    text in practice: `total AG`, `Total AG` and `Total aboveground` all occur.
+    A judgement: a value that matches a term but for case is that term, as is a
+    value in `SYNONYMS`. Any other value, such as `Fine Wood`, which no term
+    plainly means, is kept as written.
+    """
+    result = {}
+    for path, groups in split_biomass.items():
+        lists = {
+            name: match[1]
+            for name, entry in dictionaries[path].items()
+            if (match := _LIST.match(entry.unit))
+        }
+        terms = {
+            (name, term.casefold()): term
+            for name, listed in vocabularies[path].items()
+            for term in listed
+        }
+        for (name, value), term in SYNONYMS.items():
+            terms[name, value.casefold()] = term
+        by_group = {}
+        for group, group_entries in groups.items():
+            by_group[group] = [
+                {
+                    key: terms.get((lists[key], value.casefold()), value)
+                    if key in lists
+                    else value
+                    for key, value in entry.items()
+                }
+                for entry in group_entries
+            ]
+        result[path] = by_group
+    return result
+
+
 @tag(action="checks")
 def checked_dictionaries(
     dictionaries: dict[Path, dict[str, Entry]],
@@ -373,7 +451,7 @@ def checked_dictionaries(
 
 @tag(action="interprets")
 def values(
-    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
+    vocabulary_entries: dict[Path, dict[str, list[dict[str, str]]]],
 ) -> dict[Path, dict[str, dict[str, np.ndarray]]]:
     """Read each value variable as a number, one per entry; NaN where unset.
 
@@ -387,7 +465,7 @@ def values(
         ProviderError: If a value is not a number.
     """
     result = {}
-    for path, groups in split_biomass.items():
+    for path, groups in vocabulary_entries.items():
         by_group = {}
         for group, group_entries in groups.items():
             columns = {}
@@ -412,7 +490,7 @@ def values(
 
 @tag(action="interprets")
 def periods(
-    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
+    vocabulary_entries: dict[Path, dict[str, list[dict[str, str]]]],
 ) -> dict[Path, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]]:
     """Give each entry a time, and the period it covers, from its date strings.
 
@@ -431,7 +509,7 @@ def periods(
         `{path: {group: (time, start, end)}}`.
     """
     result = {}
-    for path, groups in split_biomass.items():
+    for path, groups in vocabulary_entries.items():
         by_group = {}
         for group, group_entries in groups.items():
             n = len(group_entries)
@@ -454,7 +532,7 @@ def periods(
 
 @tag(action="reshapes")
 def qualifiers(
-    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
+    vocabulary_entries: dict[Path, dict[str, list[dict[str, str]]]],
     checked_dictionaries: dict[Path, dict[str, Entry]],
 ) -> dict[Path, dict[str, dict[str, np.ndarray]]]:
     """Collect every other variable of each entry, as a column per variable.
@@ -472,7 +550,7 @@ def qualifiers(
         ProviderError: If a numeric qualifier is not a number.
     """
     result = {}
-    for path, groups in split_biomass.items():
+    for path, groups in vocabulary_entries.items():
         dictionary = checked_dictionaries[path]
         by_group = {}
         for group, group_entries in groups.items():
