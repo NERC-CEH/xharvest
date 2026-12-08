@@ -1,7 +1,7 @@
 """Run a small catena pipeline over standardised COSMOS-UK data.
 
 This is the only test that needs catena. It checks that catena reads the
-standardised file as-is, finds the node module through the ``catena.modules``
+standardised file as-is, finds the node module through the `catena.modules`
 entry point, and passes the whole-DAG contract check.
 """
 

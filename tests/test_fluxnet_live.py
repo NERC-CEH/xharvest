@@ -1,4 +1,4 @@
-"""Calls the real ICOS Carbon Portal. Run with ``just test-live``.
+"""Calls the real ICOS Carbon Portal. Run with `just test-live`.
 
 Besides checking `fetch` and `standardise` against the portal, this re-checks what
 the provider page says a daily value means, against the half-hourly file in the

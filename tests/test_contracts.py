@@ -1,6 +1,6 @@
 """Checks every connector's standardised output against the shared rules.
 
-Add a connector to ``CONNECTORS`` with its `to_netcdf` function, a fixture of raw
+Add a connector to `CONNECTORS` with its `to_netcdf` function, a fixture of raw
 provider output, its `VARIABLES` contract types, and its node module, if it has one.
 A connector that writes several datasets, as `icos` writes one per group, has an
 entry for each, named `<provider>-<dataset>`.

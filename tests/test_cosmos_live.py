@@ -1,4 +1,4 @@
-"""Calls the real COSMOS-UK API. Run with ``just test-live``."""
+"""Calls the real COSMOS-UK API. Run with `just test-live`."""
 
 from datetime import date
 
