@@ -83,6 +83,7 @@ The result has one dim, `record`, over every station's records:
   Biomass gives its unit per record, so a value in dry matter is `BIOMASS` and one in carbon is `BIOMASS_C`.
   What is weighed and what a percentage is of are in the `description`, not the unit.
 - A qualifier one station gives and another does not is empty, or NaN, at the other's records, so every station has the same coordinates.
+- A qualifier meant to take a term from the archive's controlled vocabulary, such as `BIOMASS_ORGAN`, has its value written as that term where it matches but for case, or is a plain synonym of one: `total AG` and `Total aboveground` are both `Total AG`. Any other value is kept as written (see [Telling records apart](data.md#telling-records-apart)).
 - Global attributes record provenance: `institution`, `source`, `license`, `history`, and every station's citation in `references`.
 - Nothing converts units or interpolates between measurement dates; [How standardisation works](standardise.md) shows every step.
 
@@ -101,7 +102,6 @@ Units are the CF units `standardise` writes; descriptions are the archive's own,
 The first implementation takes these shortcuts:
 
 - Records are not combined into `(time, site)` series, and their approaches are not classified: moss cover, for example, is reported as GAI ([#18](https://github.com/NERC-CEH/xharvest/issues/18)).
-- Biomass organs are free text and are not normalised: `total AG`, `Total AG` and `Total aboveground` are kept as written ([#20](https://github.com/NERC-CEH/xharvest/issues/20)).
 - Only five groups are read; soil chemistry, litter, roots, tree counts and the rest are not ([#21](https://github.com/NERC-CEH/xharvest/issues/21)).
 - The archive's fluxes, meteorology and FLUXNET files are not read; use [FLUXNET](../fluxnet/index.md) ([#23](https://github.com/NERC-CEH/xharvest/issues/23)).
 

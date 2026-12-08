@@ -38,8 +38,25 @@ A group holds measurements of several kinds, and the archive tells them apart by
     Only the free-text `LAI_APPROACH` tells them apart: one is "Total vascular GAI", the other "Total moss cover, estimated visually".
     `standardise` keeps both, with their approaches, rather than guess which is which.
 
-`BIOMASS_ORGAN` is free text in practice: `total AG`, `Total AG` and `Total aboveground` all occur, 1,000-1,500 records each.
-`standardise` keeps them as written.
+Qualifiers whose dictionary unit is a list, such as `BIOMASS_ORGAN` with `LIST(BIOM_ORGAN)`, are meant to take a term from `BIF_ControlledVocabulary.csv`, which is the same file in all 93 archives.
+In practice they are partly free text.
+Checked on 2026-12-08 against every archive, the values in the five groups `standardise` reads that are not terms are:
+
+| Qualifier | Written | Records | `standardise` writes |
+|---|---|---|---|
+| `BIOMASS_ORGAN` | `total AG` | 1,550 | `Total AG` (case) |
+| `BIOMASS_ORGAN` | `Total aboveground` | 1,321 | `Total AG` |
+| `BIOMASS_ORGAN` | `Fine Wood` | 2 | as written |
+| `SOIL_STOCK_PROFILE_ZERO_REF` | `Top of Surface` | 44 | `Top of surface` (case) |
+| `BIOMASS_VEGTYPE` | `Annual Herb` | 595 | `Annual Herb / Forb` |
+| `BIOMASS_VEGTYPE` | `Herb` | 364 | `Herb / Forb` |
+| `BIOMASS_STATISTIC`, `HEIGHTC_STATISTIC` | `50th Percentile` | 34 each | `Median - 50th Percentile` |
+| `BIOMASS_VEGTYPE`, `LAI_VEGTYPE`, `HEIGHTC_U_VEGTYPE` | `Understory` | 671, 26, 21 | as written |
+| `BIOMASS_PHEN` | `Non-green` | 4 | as written |
+
+A value that differs from a term only in case is that term; the four synonyms are in `SYNONYMS`.
+The rest are kept as written, because no term plainly means them: `Fine Wood` may be `Branches` or part of `Wood AG`, `Understory` is a canopy layer rather than a vegetation type, and `Non-green` may be `Senescent` or `Mixed/Unknown`.
+Free-text qualifiers, such as `LAI_APPROACH`, are kept as written.
 
 ## Dates
 

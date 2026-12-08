@@ -12,7 +12,8 @@ and 16 MB), then writes a trimmed copy under the same name, holding only what
   entries dated 2023;
 - the station BIF, cut to its header, location, land cover and UTC offset (team
   members' contact details are left out);
-- `BIF_Ancillary_Variables.csv`, the variable dictionary, whole.
+- `BIF_Ancillary_Variables.csv`, the variable dictionary, and
+  `BIF_ControlledVocabulary.csv`, the terms of its lists, whole.
 
 The sidecar is the one `fetch` wrote, so its SHA-256 is that of the whole archive,
 not of the trimmed copy. The stations are chosen so the fixtures cover what the
@@ -48,6 +49,8 @@ from xharvest.provenance import sidecar_path
 HERE = Path(__file__).parent
 STATIONS = {"UK-AMo": "2023", "DE-Har": None, "FI-Kmp": None}
 """Each station, and the year its entries are cut to, if any."""
+
+VOCABULARIES = {"BIF_Ancillary_Variables.csv", "BIF_ControlledVocabulary.csv"}
 
 SITE_GROUPS = {"GRP_HEADER", "GRP_LOCATION", "GRP_IGBP", "GRP_UTC_OFFSET"}
 
@@ -95,7 +98,7 @@ def _trimmed(source: Path, dest: Path, year: str | None) -> None:
                 raw = _trim_ancillary(raw.decode("utf-8"), year).encode("utf-8")
             elif re.search(r"_SITEINFO_", name):
                 raw = _trim_site(raw.decode("utf-8")).encode("utf-8")
-            elif name != "BIF_Ancillary_Variables.csv":
+            elif name not in VOCABULARIES:
                 continue
             # Keep the source's timestamps, so the output is byte-identical
             # when the source is.
