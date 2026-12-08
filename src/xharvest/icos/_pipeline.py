@@ -424,7 +424,8 @@ def periods(
     given, else of its period. A date that is missing or not digits is NaT.
 
     Dates are the station's local dates, as the archive writes them: they are
-    not converted to UTC.
+    not converted to UTC, since the station's `UTC_OFFSET` is its loggers'
+    clock, which need not be the one its team dates samples by.
 
     Returns:
         `{path: {group: (time, start, end)}}`.

@@ -73,7 +73,7 @@ The result has one dim, `record`, over every station's records:
 |---|---|---|
 | `record` | dim | One per measurement, with no coordinate |
 | `site`, `site_name`, `lat`, `lon` | coord on `record` | The station, from the archive's site metadata |
-| `time` | coord on `record` | The measurement's local date, as the archive gives it, not converted to UTC |
+| `time` | coord on `record` | The measurement's local date, as the archive gives it, not converted to UTC (see [Time zone](data.md#time-zone)) |
 | `time_bounds` | coord on `(record, nv)` | The period the measurement's dates name (see [Dates](data.md#dates)) |
 | Qualifiers, e.g. `LAI_TYPE`, `LAI_STATISTIC`, `SOIL_TEX_PROFILE_MIN` | coord on `record` | Every other variable the archive gives for the measurement: strings, empty where unset, or numbers for depths, counts and uncertainties, NaN where unset |
 | [The group's value variables](#variables) | data on `record` | NaN where a record does not give one |
@@ -103,7 +103,6 @@ The first implementation takes these shortcuts:
 - Records are not combined into `(time, site)` series, and their approaches are not classified: moss cover, for example, is reported as GAI ([#18](https://github.com/NERC-CEH/xharvest/issues/18)).
 - Biomass organs are free text and are not normalised: `total AG`, `Total AG` and `Total aboveground` are kept as written ([#20](https://github.com/NERC-CEH/xharvest/issues/20)).
 - Only five groups are read; soil chemistry, litter, roots, tree counts and the rest are not ([#21](https://github.com/NERC-CEH/xharvest/issues/21)).
-- `time` is the station's local date, not a UTC time ([#22](https://github.com/NERC-CEH/xharvest/issues/22)).
 - The archive's fluxes, meteorology and FLUXNET files are not read; use [FLUXNET](../fluxnet/index.md) ([#23](https://github.com/NERC-CEH/xharvest/issues/23)).
 
 ## Citing the data

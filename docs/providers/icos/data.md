@@ -48,8 +48,22 @@ Some records give a period instead, with `*_DATE_START` and `*_DATE_END`.
 `time_bounds` is the period a record's dates name: the year, month or day for a date, the instant for one with minutes, and from start to end for a period.
 `time` is the start of `*_DATE`, or of the period where there is none.
 
-The dates are the station's local dates; the archive does not say which time zone, and `standardise` does not convert them.
 Soil samples can be decades old and dated only to the year (GL-ZaH's texture to 1997), so a soil record's date says when it was sampled.
+
+### Time zone
+
+The dates are not converted to UTC, because nothing says which clock they were written in.
+This was checked on 2026-12-08 against the site metadata and ancillary file of every current ETC L2 archive.
+
+- Each station's site metadata gives a `UTC_OFFSET`, but for its loggers' clock, not for the dates its team writes down.
+  DE-Har, in Germany, gives 0 with "All data reported in UTC", while 72 stations give 1, 13 give 2, and UK-AMo gives 0 with "Site data recorded in GMT".
+- An offset can change during the record, with `UTC_OFFSET_DATE_START`: FR-Bil's, FR-EM2's and FI-Sod's loggers were on UTC before a given date.
+- The time of day is mostly a placeholder.
+  Of 1,559 dates with a time, in 1,526 records from 20 stations, 840 are 12:00 and 1,388 are on the hour; FR-Mej gives 08:00 for 209 of its 374.
+  The large majority of dates have no time at all.
+
+Converting would move nearly every record by one or two hours, by an offset that may not apply to it, from a time no one recorded.
+`time` stays the local date as written, and its `long_name` says so.
 
 ## Units
 
