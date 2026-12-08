@@ -80,12 +80,13 @@ The result has one dim, `record`, over every station's records:
 
 - Names and values are the archive's.
   Units come from the archive's variable dictionary, `BIF_Ancillary_Variables.csv`, renamed to CF with the original kept in `provider_units`: `%vol` is `%`, `g C m-2` is `g m-2`, `kgDM m-2` is `kg m-2`.
+  Biomass gives its unit per record, so a value in dry matter is `BIOMASS` and one in carbon is `BIOMASS_C`.
   What is weighed and what a percentage is of are in the `description`, not the unit.
 - A qualifier one station gives and another does not is empty, or NaN, at the other's records, so every station has the same coordinates.
 - Global attributes record provenance: `institution`, `source`, `license`, `history`, and every station's citation in `references`.
 - Nothing converts units or interpolates between measurement dates; [How standardisation works](standardise.md) shows every step.
 
-The test fixtures' LAI, from UK-AMo in 2023 and DE-Har, prints as:
+The test fixtures' LAI, from UK-AMo in 2023, DE-Har and FI-Kmp, prints as:
 
 --8<-- "docs/providers/_variables/icos-dataset.md"
 
@@ -100,7 +101,6 @@ Units are the CF units `standardise` writes; descriptions are the archive's own,
 The first implementation takes these shortcuts:
 
 - Records are not combined into `(time, site)` series, and their approaches are not classified: moss cover, for example, is reported as GAI ([#18](https://github.com/NERC-CEH/xharvest/issues/18)).
-- Biomass in carbon (`gC m-2`, 101 of 17,273 records) is dropped, keeping dry matter only ([#19](https://github.com/NERC-CEH/xharvest/issues/19)).
 - Biomass organs are free text and are not normalised: `total AG`, `Total AG` and `Total aboveground` are kept as written ([#20](https://github.com/NERC-CEH/xharvest/issues/20)).
 - Only five groups are read; soil chemistry, litter, roots, tree counts and the rest are not ([#21](https://github.com/NERC-CEH/xharvest/issues/21)).
 - `time` is the station's local date, not a UTC time ([#22](https://github.com/NERC-CEH/xharvest/issues/22)).

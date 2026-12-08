@@ -20,6 +20,7 @@ _RECORD = Coords("site", "time", "lat", "lon")
 
 AreaIndex = Annotated[xr.DataArray, Unit("m2 m-2"), _RECORD]
 Biomass = Annotated[xr.DataArray, Unit("kg m-2"), _RECORD]
+BiomassCarbon = Annotated[xr.DataArray, Unit("g m-2"), _RECORD]
 CanopyHeight = Annotated[xr.DataArray, Unit("m"), _RECORD]
 SoilContent = Annotated[xr.DataArray, Unit("%"), _RECORD]
 SoilStock = Annotated[xr.DataArray, Unit("g m-2"), _RECORD]
@@ -35,3 +36,4 @@ _TYPES = {
 VARIABLES = {
     group: dict.fromkeys(names, _TYPES[group]) for group, names in GROUPS.items()
 }
+VARIABLES["BIOMASS"]["BIOMASS_C"] = BiomassCarbon

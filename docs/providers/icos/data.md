@@ -58,9 +58,10 @@ Biomass is the exception: its unit is per record, in `BIOMASS_UNIT`.
 
 !!! warning "Biomass is mostly dry matter, sometimes carbon"
 
-    Of 17,273 biomass records, 17,172 are in `kgDM m-2` and 101 in `gC m-2`.
+    Of 17,273 biomass records, 17,172 are in `kgDM m-2` and 101 in `gC m-2`, from four stations: FR-Mej (87), DE-Hai (11), CD-Ygb (2) and FI-Kmp (1).
+    `BIF_ControlledVocabulary.csv` lists these two units for `BIOMASS_UNIT`, and no others.
     The two weigh different things, so they cannot share a variable, and the conversion between them depends on the tissue's carbon fraction.
-    `standardise` keeps the dry matter records and drops the carbon ones.
+    `standardise` keeps dry matter as `BIOMASS` and carbon as `BIOMASS_C`, with the unit each is in; a record has one or the other.
 
 The soil texture fractions `SOIL_TEX_SAND`, `_SILT`, `_CLAY` and `_ROCK` are in `%`, which the dictionary does not qualify; the hydraulic properties `SOIL_TEX_FIELD_CAP`, `_WILT`, `_SAT` and `_WATER_HOLD_CAP` are in `%vol`, which `standardise` writes as `%` with `provider_units = "%vol"`.
 Soil stocks are in `g m-2` of carbon, nitrogen, phosphorus or potassium over the layer between `*_PROFILE_MIN` and `*_PROFILE_MAX`, in cm from the reference surface `*_PROFILE_ZERO_REF` names.

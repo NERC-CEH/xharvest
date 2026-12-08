@@ -13,7 +13,7 @@ AMO_FILE = "ICOSETC_UK-AMo_ARCHIVE_INTERIM_L2.zip"
 
 def test_stations_reads_the_station_list(icos_portal):
     found = {s.id: s for s in stations(client=icos_portal.client())}
-    assert set(found) == {"DE-Har", "UK-AMo"}
+    assert set(found) == {"DE-Har", "FI-Kmp", "UK-AMo"}
     amo = found["UK-AMo"]
     assert amo.name == "Auchencorth Moss"
     assert amo.file_name == AMO_FILE

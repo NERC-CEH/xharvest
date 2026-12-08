@@ -58,8 +58,7 @@ def test_every_entry_with_a_value_is_one_record(icos_raw):
                 e
                 for (g, _), e in raw.items()
                 if g == f"GRP_{group}"
-                and any(e.get(n, "") for n in names)
-                and (group != "BIOMASS" or e.get("BIOMASS_UNIT") == "kgDM m-2")
+                and any(e.get(n, "") for n in names if n != "BIOMASS_C")
             ]
             ds = standardise(icos_raw, group)
             assert int((ds.site == site).sum()) == len(expected), (site, group)
@@ -105,6 +104,10 @@ def test_variable_attributes(icos_raw):
     biomass = standardise(icos_raw, "BIOMASS").BIOMASS
     assert biomass.attrs["units"] == "kg m-2"
     assert biomass.attrs["provider_units"] == "kgDM m-2"
+    carbon = standardise(icos_raw, "BIOMASS").BIOMASS_C
+    assert carbon.attrs["units"] == "g m-2"
+    assert carbon.attrs["provider_units"] == "gC m-2"
+    assert carbon.attrs["description"].endswith(", as carbon")
     stock = standardise(icos_raw, "SOIL_STOCK").SOIL_STOCK_C_ORG
     assert stock.attrs["units"] == "g m-2"
     assert stock.attrs["provider_units"] == "g C m-2"
@@ -114,8 +117,8 @@ def test_global_attributes(icos_raw):
     ds = standardise(icos_raw, "LAI")
     assert ds.attrs["title"] == "ICOS ecosystem station ancillary data: LAI"
     assert "creativecommons.org/licenses/by/4.0" in ds.attrs["license"]
-    assert ds.attrs["references"].count("ETC L2 ARCHIVE") == 2
-    assert ds.attrs["history"].count("retrieved https://data.icos-cp.eu/") == 2
+    assert ds.attrs["references"].count("ETC L2 ARCHIVE") == 3
+    assert ds.attrs["history"].count("retrieved https://data.icos-cp.eu/") == 3
     assert ds.time.attrs["bounds"] == "time_bounds"
 
 
@@ -184,25 +187,42 @@ def test_a_value_that_is_not_a_number_raises(icos_raw, rewrite_archive, tmp_path
         standardise([changed], "LAI")
 
 
-def test_carbon_biomass_is_dropped_and_unknown_units_raise(
-    icos_raw, rewrite_archive, tmp_path
-):
+def test_biomass_in_carbon_is_biomass_c(icos_raw):
+    ds = standardise(icos_raw, "BIOMASS")
+    carbon = ds.where(~np.isnan(ds.BIOMASS_C), drop=True)
+    assert set(carbon.site.values) == {"FI-Kmp"}
+    assert np.isnan(carbon.BIOMASS).all()
+    assert (~np.isnan(ds.BIOMASS) ^ ~np.isnan(ds.BIOMASS_C)).all()
+
+
+def test_carbon_biomass_is_its_own_variable(icos_raw, rewrite_archive, tmp_path):
     amo = _by_site(icos_raw)["UK-AMo"]
-    before = standardise([amo], "BIOMASS").sizes["record"]
-    for unit, outcome in [("gC m-2", "dropped"), ("t ha-1", "raises")]:
-        dest = tmp_path / unit.replace(" ", "") / amo.name
-        dest.parent.mkdir()
+    before = standardise([amo], "BIOMASS")
+    dest = tmp_path / "carbon" / amo.name
+    dest.parent.mkdir()
+    rewrite_archive(
+        amo, dest, "_ANCILLARY_", lambda text: text.replace("kgDM m-2", "gC m-2", 1)
+    )
+    sidecar_path(dest).write_bytes(sidecar_path(amo).read_bytes())
+    after = standardise([dest], "BIOMASS")
+    assert after.sizes["record"] == before.sizes["record"]
+    moved = np.flatnonzero(~np.isnan(after.BIOMASS_C.values))
+    assert len(moved) == 1
+    assert np.isnan(after.BIOMASS.values[moved[0]])
+    assert after.BIOMASS_C.values[moved[0]] == before.BIOMASS.values[moved[0]]
+    assert "BIOMASS_UNIT" not in after.coords
 
-        def change(text, unit=unit):
-            return text.replace("kgDM m-2", unit, 1)
 
-        rewrite_archive(amo, dest, "_ANCILLARY_", change)
-        sidecar_path(dest).write_bytes(sidecar_path(amo).read_bytes())
-        if outcome == "dropped":
-            assert standardise([dest], "BIOMASS").sizes["record"] == before - 1
-        else:
-            with pytest.raises(ProviderError, match="t ha-1"):
-                standardise([dest], "BIOMASS")
+def test_an_unknown_biomass_unit_raises(icos_raw, rewrite_archive, tmp_path):
+    amo = _by_site(icos_raw)["UK-AMo"]
+    dest = tmp_path / "x" / amo.name
+    dest.parent.mkdir()
+    rewrite_archive(
+        amo, dest, "_ANCILLARY_", lambda text: text.replace("kgDM m-2", "t ha-1", 1)
+    )
+    sidecar_path(dest).write_bytes(sidecar_path(amo).read_bytes())
+    with pytest.raises(ProviderError, match="t ha-1"):
+        standardise([dest], "BIOMASS")
 
 
 def test_an_archive_without_ancillary_data_raises(icos_raw, rewrite_archive, tmp_path):
