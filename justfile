@@ -38,3 +38,8 @@ docs: pre-docs
 [group('docs')]
 docs-serve: pre-docs
   zensical serve
+
+# Survey every current ICOS ETC L2 archive and print the figures in docs/providers/icos/data.md (network needed).
+[group('docs')]
+survey-icos cache=".cache/icos-survey":
+  python scripts/survey_icos.py {{cache}}

@@ -1,6 +1,7 @@
 # About the ICOS ancillary data
 
-What follows was checked on 2026-11-25 against the ancillary file of every current ETC L2 archive on the portal, read by HTTP range requests rather than downloading whole archives, and by running the standardisation's nodes on each of the 84 files.
+What follows was checked on 2026-12-08 against every current ETC L2 archive on the portal, by `scripts/survey_icos.py` (`just survey-icos`).
+It reads each archive's ancillary file, site metadata, variable dictionary and controlled vocabulary by HTTP range requests, rather than downloading whole archives, runs the standardisation's nodes on them, and prints every figure below; a figure that no longer matches means ICOS has revised its data.
 `tests/test_icos_live.py` repeats the fetch and standardisation for UK-AMo.
 
 In short:
@@ -16,14 +17,14 @@ In short:
 |---|---|
 | Current ETC L2 archive | 93 |
 | With an ancillary file | 84 |
-| `GRP_LAI` | 82 (median 18 measurement dates per station, 1-98) |
-| `GRP_BIOMASS` | 80 (median 7 dates, 1-70) |
+| `GRP_LAI` | 82 (median 17.5 measurement days per station, 1-98) |
+| `GRP_BIOMASS` | 80 (median 7 days, 1-70) |
 | `GRP_HEIGHTC` | 80 |
 | `GRP_SOIL_TEX` | 54 |
-| `GRP_SOIL_STOCK` | 31 |
+| `GRP_SOIL_STOCK` | 31, 28 with stocks |
 
 The nine stations without an ancillary file are CH-BaK, DE-BeR, FI-Kvr, FI-Tvm, GR-HeK, GR-HeM, IT-OXm, IT-Sas and SE-Oes.
-A group can be present with no values in it: GL-ZaH's soil stock entries give depths and dates but no stocks, so `standardise` drops them.
+A group can be present with no values in it: the soil stock entries of DE-Msr, GL-ZaH and IT-PCm give depths and dates but no stocks, so `standardise` drops them.
 
 Other groups the archives hold, which `standardise` does not read, include soil chemistry (47 stations), species composition, tree counts, diameters and basal area, litter, soil classification, water retention curves and water table depth.
 
@@ -40,7 +41,7 @@ A group holds measurements of several kinds, and the archive tells them apart by
 
 Qualifiers whose dictionary unit is a list, such as `BIOMASS_ORGAN` with `LIST(BIOM_ORGAN)`, are meant to take a term from `BIF_ControlledVocabulary.csv`, which is the same file in all 93 archives.
 In practice they are partly free text.
-Checked on 2026-12-08 against every archive, the values in the five groups `standardise` reads that are not terms are:
+The values in the five groups `standardise` reads that are not terms are:
 
 | Qualifier | Written | Records | `standardise` writes |
 |---|---|---|---|
@@ -60,7 +61,7 @@ Free-text qualifiers, such as `LAI_APPROACH`, are kept as written.
 
 ## Dates
 
-A BIF date has the precision of its length: `2023` (77 records), `202306` (32), `20230615` (the large majority), `2023061512` (57), `202306151200` (1,487) or `20230615120000` (6).
+A BIF date has the precision of its length: `2023` (65 records), `202306` (32), `20230615` (31,667), `2023061512` (57), `202306151200` (1,486) or `20230615120000` (6).
 Some records give a period instead, with `*_DATE_START` and `*_DATE_END`.
 `time_bounds` is the period a record's dates name: the year, month or day for a date, the instant for one with minutes, and from start to end for a period.
 `time` is the start of `*_DATE`, or of the period where there is none.
@@ -70,13 +71,11 @@ Soil samples can be decades old and dated only to the year (GL-ZaH's texture to 
 ### Time zone
 
 The dates are not converted to UTC, because nothing says which clock they were written in.
-This was checked on 2026-12-08 against the site metadata and ancillary file of every current ETC L2 archive.
-
 - Each station's site metadata gives a `UTC_OFFSET`, but for its loggers' clock, not for the dates its team writes down.
   DE-Har, in Germany, gives 0 with "All data reported in UTC", while 72 stations give 1, 13 give 2, and UK-AMo gives 0 with "Site data recorded in GMT".
 - An offset can change during the record, with `UTC_OFFSET_DATE_START`: FR-Bil's, FR-EM2's and FI-Sod's loggers were on UTC before a given date.
 - The time of day is mostly a placeholder.
-  Of 1,559 dates with a time, in 1,526 records from 20 stations, 840 are 12:00 and 1,388 are on the hour; FR-Mej gives 08:00 for 209 of its 374.
+  Of 1,558 dates with a time, in 1,525 records from 20 stations, 840 are 12:00 and 1,387 are on the hour; FR-Mej gives 08:00 for 209 of its 374.
   The large majority of dates have no time at all.
 
 Converting would move nearly every record by one or two hours, by an offset that may not apply to it, from a time no one recorded.
@@ -84,7 +83,7 @@ Converting would move nearly every record by one or two hours, by an offset that
 
 ## Units
 
-Each value's unit comes from the archive's variable dictionary, `BIF_Ancillary_Variables.csv`, which is the same file in the three archives checked (UK-AMo's final and interim, and DE-Har's).
+Each value's unit comes from the archive's variable dictionary, `BIF_Ancillary_Variables.csv`, which is the same file in all 93 archives.
 Biomass is the exception: its unit is per record, in `BIOMASS_UNIT`.
 
 !!! warning "Biomass is mostly dry matter, sometimes carbon"
