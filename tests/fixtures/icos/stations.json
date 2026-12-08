@@ -75,6 +75,61 @@
    {
     "stationId": {
      "type": "literal",
+     "value": "FI-Kmp"
+    },
+    "dobj": {
+     "type": "uri",
+     "value": "https://meta.icos-cp.eu/objects/9kTZs-WWolX0mUAsyq9ZM0ot"
+    },
+    "sha256": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#base64Binary",
+     "type": "literal",
+     "value": "9kTZs+WWolX0mUAsyq9ZM0ot3gIvEDFI7Bxp6SpYExI"
+    },
+    "stationName": {
+     "type": "literal",
+     "value": "Kumpula"
+    },
+    "lat": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "60.20289"
+    },
+    "lon": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "24.9611"
+    },
+    "citation": {
+     "type": "literal",
+     "value": "J\u00e4rvi, L., Chan, T., Keronen, P., Kolari, P., Siivola, E. (2026). ETC L2 ARCHIVE from Kumpula, 2018\u20132025, ICOS RI, https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot"
+    },
+    "licenceName": {
+     "type": "literal",
+     "value": "ICOS CCBY4 Data Licence"
+    },
+    "licence": {
+     "type": "uri",
+     "value": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "fileName": {
+     "type": "literal",
+     "value": "ICOSETC_FI-Kmp_ARCHIVE_L2.zip"
+    },
+    "timeStart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2018-01-01T00:00:00Z"
+    },
+    "timeEnd": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2026-01-01T00:00:00Z"
+    }
+   },
+   {
+    "stationId": {
+     "type": "literal",
      "value": "UK-AMo"
     },
     "dobj": {

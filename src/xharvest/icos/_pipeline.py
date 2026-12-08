@@ -30,7 +30,7 @@ from ..provenance import Retrieval, history_line, is_sidecar, read_sidecar, utc_
 
 GROUPS = {
     "LAI": ("LAI",),
-    "BIOMASS": ("BIOMASS",),
+    "BIOMASS": ("BIOMASS", "BIOMASS_C"),
     "HEIGHTC": ("HEIGHTC", "HEIGHTC_U"),
     "SOIL_TEX": (
         "SOIL_TEX_SAND",
@@ -51,7 +51,8 @@ GROUPS = {
 }
 """The BIF groups `standardise` keeps, without their `GRP_` prefix, and the
 variables in each that hold measured values. Every other variable of a kept
-group is a qualifier, kept as a coordinate."""
+group is a qualifier, kept as a coordinate. `BIOMASS_C` is not a BIF variable:
+it is `BIOMASS` where `BIOMASS_UNIT` is carbon (see `split_biomass`)."""
 
 CF_UNITS = {
     "m2 m-2": "m2 m-2",
@@ -63,6 +64,7 @@ CF_UNITS = {
     "g P m-2": "g m-2",
     "g K m-2": "g m-2",
     "kgDM m-2": "kg m-2",
+    "gC m-2": "g m-2",
     "cm": "cm",
     "days": "d",
 }
@@ -77,7 +79,8 @@ description, and the original string is kept as `provider_units`.
 NUMERIC_QUALIFIER_UNITS = {"cm", "days", "integer number", "decimal number"}
 """Dictionary units of qualifiers kept as numbers rather than strings."""
 
-DRY_MATTER = "kgDM m-2"
+BIOMASS_UNITS = {"kgDM m-2": "BIOMASS", "gC m-2": "BIOMASS_C"}
+"""Each unit `BIOMASS_UNIT` takes, and the variable a value in it is kept as."""
 
 TITLE = "ICOS ecosystem station ancillary data: {}"
 
@@ -308,31 +311,32 @@ def kept_entries(
     return result
 
 
-@tag(action="selects")
-def dry_matter_entries(
+@tag(action="reshapes")
+def split_biomass(
     kept_entries: dict[Path, dict[str, list[dict[str, str]]]],
 ) -> dict[Path, dict[str, list[dict[str, str]]]]:
-    """Keep only the biomass entries in dry matter, `kgDM m-2`.
+    """Keep each biomass value as the variable for its unit, from `BIOMASS_UNITS`.
 
-    `BIOMASS_UNIT` varies by entry, and a few are in carbon, `gC m-2`, which
-    weighs something else, so cannot share a variable with dry matter. Those
-    are dropped for now.
+    `BIOMASS_UNIT` varies by entry: most are in dry matter, `kgDM m-2`, and a
+    few in carbon, `gC m-2`. The two weigh different things, so cannot share a
+    variable: a value in carbon moves from `BIOMASS` to `BIOMASS_C`.
 
     Raises:
-        ProviderError: If a biomass entry has neither unit.
+        ProviderError: If a biomass entry has a unit not in `BIOMASS_UNITS`.
     """
     result = {}
     for path, groups in kept_entries.items():
         biomass = []
         for entry in groups["BIOMASS"]:
             unit = entry.get("BIOMASS_UNIT", "")
-            if unit == DRY_MATTER:
-                biomass.append(entry)
-            elif unit != "gC m-2":
+            if unit not in BIOMASS_UNITS:
                 raise ProviderError(
                     f"{path}: a biomass entry has unit {unit!r}, which xharvest "
                     "does not know"
                 )
+            entry = dict(entry)
+            entry[BIOMASS_UNITS[unit]] = entry.pop("BIOMASS")
+            biomass.append(entry)
         result[path] = {**groups, "BIOMASS": biomass}
     return result
 
@@ -345,7 +349,7 @@ def checked_dictionaries(
 
     The unit of each value comes from the dictionary, and is renamed to CF from
     `CF_UNITS`; biomass has its own per-entry unit, checked by
-    `dry_matter_entries`.
+    `split_biomass`.
 
     Raises:
         ProviderError: If a value variable is missing from a dictionary, or its
@@ -369,7 +373,7 @@ def checked_dictionaries(
 
 @tag(action="interprets")
 def values(
-    dry_matter_entries: dict[Path, dict[str, list[dict[str, str]]]],
+    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
 ) -> dict[Path, dict[str, dict[str, np.ndarray]]]:
     """Read each value variable as a number, one per entry; NaN where unset.
 
@@ -383,7 +387,7 @@ def values(
         ProviderError: If a value is not a number.
     """
     result = {}
-    for path, groups in dry_matter_entries.items():
+    for path, groups in split_biomass.items():
         by_group = {}
         for group, group_entries in groups.items():
             columns = {}
@@ -408,7 +412,7 @@ def values(
 
 @tag(action="interprets")
 def periods(
-    dry_matter_entries: dict[Path, dict[str, list[dict[str, str]]]],
+    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
 ) -> dict[Path, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]]:
     """Give each entry a time, and the period it covers, from its date strings.
 
@@ -426,7 +430,7 @@ def periods(
         `{path: {group: (time, start, end)}}`.
     """
     result = {}
-    for path, groups in dry_matter_entries.items():
+    for path, groups in split_biomass.items():
         by_group = {}
         for group, group_entries in groups.items():
             n = len(group_entries)
@@ -449,7 +453,7 @@ def periods(
 
 @tag(action="reshapes")
 def qualifiers(
-    dry_matter_entries: dict[Path, dict[str, list[dict[str, str]]]],
+    split_biomass: dict[Path, dict[str, list[dict[str, str]]]],
     checked_dictionaries: dict[Path, dict[str, Entry]],
 ) -> dict[Path, dict[str, dict[str, np.ndarray]]]:
     """Collect every other variable of each entry, as a column per variable.
@@ -467,7 +471,7 @@ def qualifiers(
         ProviderError: If a numeric qualifier is not a number.
     """
     result = {}
-    for path, groups in dry_matter_entries.items():
+    for path, groups in split_biomass.items():
         dictionary = checked_dictionaries[path]
         by_group = {}
         for group, group_entries in groups.items():
@@ -559,19 +563,21 @@ def variable_attributes(
     """Collect each value variable's CF `units`, provider unit and description.
 
     Taken from the first archive's dictionary, in path order; the dictionary is
-    the same file in every archive. Biomass is in dry matter, as
-    `dry_matter_entries` keeps it.
+    the same file in every archive. Biomass has the unit `split_biomass`
+    keeps it in: dry matter as `BIOMASS`, carbon as `BIOMASS_C`.
     """
     dictionary = next(iter(checked_dictionaries.values()))
     result = {}
     for group, names in GROUPS.items():
         for name in names:
             if group == "BIOMASS":
-                description = dictionary.get(name, Entry("Biomass", "")).description
+                biomass = dictionary.get("BIOMASS", Entry("Biomass", ""))
+                unit = next(u for u, n in BIOMASS_UNITS.items() if n == name)
+                weighed = "carbon" if name == "BIOMASS_C" else "dry matter"
                 result[name] = {
-                    "units": CF_UNITS[DRY_MATTER],
-                    "provider_units": DRY_MATTER,
-                    "description": f"{description}, as dry matter",
+                    "units": CF_UNITS[unit],
+                    "provider_units": unit,
+                    "description": f"{biomass.description}, as {weighed}",
                 }
                 continue
             entry = dictionary[name]

@@ -14,6 +14,7 @@ Their units need `xarray_annotated.units.use_cf_units()`.
 |---|---|---|---|
 | `AreaIndex` | `m2 m-2` | `LAI` | `LAI` |
 | `Biomass` | `kg m-2` | `BIOMASS` | `BIOMASS` |
+| `BiomassCarbon` | `g m-2` | `BIOMASS` | `BIOMASS_C` |
 | `CanopyHeight` | `m` | `HEIGHTC` | `HEIGHTC`, `HEIGHTC_U` |
 | `SoilContent` | `%` | `SOIL_TEX` | `SOIL_TEX_SAND`, `SOIL_TEX_SILT`, `SOIL_TEX_CLAY`, `SOIL_TEX_ROCK`, `SOIL_TEX_FIELD_CAP`, `SOIL_TEX_WILT`, `SOIL_TEX_SAT`, `SOIL_TEX_WATER_HOLD_CAP` |
 | `SoilStock` | `g m-2` | `SOIL_STOCK` | `SOIL_STOCK_C_ORG`, `SOIL_STOCK_N_TOT`, `SOIL_STOCK_P`, `SOIL_STOCK_K` |

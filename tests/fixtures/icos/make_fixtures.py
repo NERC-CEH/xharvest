@@ -4,8 +4,8 @@ Run by hand, from the repository root, when the fixtures need refreshing:
 
     uv run python tests/fixtures/icos/make_fixtures.py
 
-It downloads each station's whole ETC L2 archive with `xharvest.icos.fetch` (85 and
-74 MB), then writes a trimmed copy under the same name, holding only what
+It downloads each station's whole ETC L2 archive with `xharvest.icos.fetch` (85, 74
+and 16 MB), then writes a trimmed copy under the same name, holding only what
 `xharvest.icos.standardise` reads:
 
 - the ancillary file, cut to the groups standardise keeps, and for UK-AMo to the
@@ -20,7 +20,9 @@ tests rely on:
 
 - UK-AMo, a peat bog, has LAI, biomass and canopy height but no soil groups;
 - DE-Har, a forest, has every group kept, including soil texture and organic
-  carbon stocks.
+  carbon stocks;
+- FI-Kmp, in Helsinki, gives one biomass record in carbon, `gC m-2`, rather than
+  dry matter.
 
 It also saves the portal's station list, cut to these stations, as
 `stations.json`.
@@ -44,7 +46,7 @@ from xharvest.icos._pipeline import GROUPS
 from xharvest.provenance import sidecar_path
 
 HERE = Path(__file__).parent
-STATIONS = {"UK-AMo": "2023", "DE-Har": None}
+STATIONS = {"UK-AMo": "2023", "DE-Har": None, "FI-Kmp": None}
 """Each station, and the year its entries are cut to, if any."""
 
 SITE_GROUPS = {"GRP_HEADER", "GRP_LOCATION", "GRP_IGBP", "GRP_UTC_OFFSET"}

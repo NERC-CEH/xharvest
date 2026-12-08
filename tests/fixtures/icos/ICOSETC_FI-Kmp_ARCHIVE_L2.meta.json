@@ -1,0 +1,15 @@
+{
+  "url": "https://data.icos-cp.eu/objects/9kTZs-WWolX0mUAsyq9ZM0ot",
+  "params": {},
+  "retrieved": "2026-12-08T15:49:20Z",
+  "agent": "xharvest 0.2.0.dev1",
+  "metadata": {
+    "station_id": "FI-Kmp",
+    "station_name": "Kumpula",
+    "object": "https://meta.icos-cp.eu/objects/9kTZs-WWolX0mUAsyq9ZM0ot",
+    "pid": "https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot",
+    "sha256": "9kTZs+WWolX0mUAsyq9ZM0ot3gIvEDFI7Bxp6SpYExI",
+    "citation": "J\u00e4rvi, L., Chan, T., Keronen, P., Kolari, P., Siivola, E. (2026). ETC L2 ARCHIVE from Kumpula, 2018\u20132025, ICOS RI, https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot",
+    "licence": "ICOS CCBY4 Data Licence (https://creativecommons.org/licenses/by/4.0)"
+  }
+}

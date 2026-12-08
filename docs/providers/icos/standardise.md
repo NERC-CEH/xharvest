@@ -25,4 +25,4 @@ The nodes of the graph above, in the order their module defines them.
       heading_level: 3
       show_root_heading: true
       members_order: source
-      filters: ["!^_", "!^TITLE$", "!^DRY_MATTER$", "!^ArchiveText$", "!^Site$", "!^Entry$"]
+      filters: ["!^_", "!^TITLE$", "!^BIOMASS_UNITS$", "!^ArchiveText$", "!^Site$", "!^Entry$"]
