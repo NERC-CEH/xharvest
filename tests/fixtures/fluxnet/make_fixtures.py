@@ -36,8 +36,9 @@ from pathlib import Path
 
 import httpx
 
+from xharvest._icos_portal import SPARQL_URL
 from xharvest.fluxnet import fetch
-from xharvest.fluxnet._fetch import SITES_QUERY, SPARQL_URL
+from xharvest.fluxnet._fetch import SITES_QUERY
 from xharvest.provenance import sidecar_path
 
 HERE = Path(__file__).parent

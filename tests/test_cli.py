@@ -103,12 +103,10 @@ def test_bad_dates_are_rejected(mock_api, tmp_path):
 
 @pytest.fixture
 def mock_portal(monkeypatch, icos_portal):
-    from xharvest.fluxnet import _fetch as fluxnet_fetch
-    from xharvest.icos import _fetch as icos_fetch
+    from xharvest import _icos_portal
 
     client = icos_portal.client()
-    for module in (fluxnet_fetch, icos_fetch):
-        monkeypatch.setattr(module, "portal_client", lambda *_: nullcontext(client))
+    monkeypatch.setattr(_icos_portal, "client", lambda *_: nullcontext(client))
     return icos_portal
 
 

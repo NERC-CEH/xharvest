@@ -104,7 +104,7 @@ class IcosPortal:
     """
 
     def __init__(self, corrupt: str | None = None):
-        from xharvest.fluxnet._fetch import sha256
+        from xharvest._icos_portal import sha256
 
         self.requests: list[httpx.Request] = []
         self.sites = load_json(FLUXNET_FIXTURES / "sites.json")
