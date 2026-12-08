@@ -1,7 +1,8 @@
-# Architecture decision records
+# Decisions
 
-Each file records one decision, numbered in the order the decisions were made.
+Design decisions too large for a commit message, one file per decision: `NNNN-short-title.md`, numbered in order.
 
-- An accepted record's decision is not edited: a later decision that changes it gets a record of its own, which says what it supersedes.
-- Details that have gone stale, such as file paths, are corrected in place wherever they could mislead.
-- A new record takes the next number and follows the format of the existing ones: status, date, context, decision, consequences.
+Each says what was decided, why, and what was rejected.
+A decision is never edited to reverse it; a later one supersedes it and says so.
+
+`zensical.toml` excludes this directory from the docs site: these are for maintainers, and GitHub renders them where they sit.
