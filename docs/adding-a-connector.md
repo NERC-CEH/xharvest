@@ -70,6 +70,7 @@ Standardisation cannot recover where or when a raw file came from, so capture it
 netCDF with:
 
 - named dimensions, and at most one time dimension, whose coordinate is `datetime64`, in UTC;
+  where the data cannot tell you which clock the provider's times are in, keep them as written and say so in `time`'s `long_name`, as `icos` does for its stations' local dates ([why](providers/icos/data.md#time-zone));
 - a `time_bounds` coordinate (`time` carries `bounds = "time_bounds"`) whenever values aggregate over a period, because providers differ on whether a stamp marks its period's start or end;
 - fill values decoded to NaN, and scale factors applied, but units left as the provider gives them: unit conversion is the consuming node's job;
 - a CF `units` attribute on every data variable, valid under `xarray_annotated.units.use_cf_units()`, and `cell_methods` where the provider says how values were aggregated;
