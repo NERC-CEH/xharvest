@@ -15,10 +15,10 @@ import xarray as xr
 from hamilton.function_modifiers import tag
 
 from .. import __version__
+from .._icos_portal import DATA_URL
 from ..errors import ProviderError
 from ..provenance import Retrieval, history_line, is_sidecar, read_sidecar, utc_now
 from ._archive import Site, Table, Variable
-from ._fetch import DATA_URL
 
 
 @dataclass(frozen=True)

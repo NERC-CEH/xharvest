@@ -37,8 +37,9 @@ from pathlib import Path
 
 import httpx
 
+from xharvest._icos_portal import SPARQL_URL
 from xharvest.icos import fetch
-from xharvest.icos._fetch import SPARQL_URL, STATIONS_QUERY
+from xharvest.icos._fetch import STATIONS_QUERY
 from xharvest.icos._pipeline import GROUPS
 from xharvest.provenance import sidecar_path
 

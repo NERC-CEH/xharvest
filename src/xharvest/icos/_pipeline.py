@@ -23,9 +23,9 @@ import xarray as xr
 from hamilton.function_modifiers import tag
 
 from .. import __version__
+from .._icos_portal import DATA_URL
 from ..errors import ProviderError
 from ..fluxnet import _bif
-from ..fluxnet._fetch import DATA_URL
 from ..provenance import Retrieval, history_line, is_sidecar, read_sidecar, utc_now
 
 GROUPS = {

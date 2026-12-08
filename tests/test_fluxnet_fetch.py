@@ -4,9 +4,9 @@ from pathlib import Path
 import httpx
 import pytest
 
+from xharvest._icos_portal import sha256
 from xharvest.errors import ProviderError
 from xharvest.fluxnet import fetch, sites
-from xharvest.fluxnet._fetch import sha256
 from xharvest.provenance import read_sidecar, sidecar_path
 
 FIXTURES = Path(__file__).parent / "fixtures" / "fluxnet"

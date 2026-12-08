@@ -8,7 +8,7 @@
 Each connector so far is one subpackage that both fetches and standardises, named for its provider.
 That fits COSMOS-UK, where one API serves one dataset, but services and datasets are many-to-many:
 
-- the ICOS Carbon Portal serves two datasets, the FLUXNET release and the ETC L2 archives, and `xharvest.icos` already imports the portal's client code from `xharvest.fluxnet._fetch` (#24);
+- the ICOS Carbon Portal serves two datasets, the FLUXNET release and the ETC L2 archives, and both packages already share the portal's client code, in a private `xharvest/_icos_portal.py` (#24);
 - the FLUXNET release is also served by AmeriFlux and TERN (#2);
 - AppEEARS serves 193 products from MODIS, VIIRS, ECOSTRESS, SMAP, elevation models and more, and one AppEEARS request can mix products from several of them.
 
@@ -36,7 +36,7 @@ A dataset command never submits or fetches on the user's behalf, so a long-runni
 
 ### Consequences
 
-- The ICOS Carbon Portal's client code moves out of `xharvest.fluxnet` into a service package of its own, which closes #24.
+- The ICOS Carbon Portal's client code, now the private `xharvest/_icos_portal.py`, becomes a service package of its own.
 - FLUXNET is fetched with each hub's service commands, and standardised once with `xharvest fluxnet standardise`.
 - `xharvest.icos` is a dataset package for the ETC L2 archives; its name no longer says which, and may need to.
 - Shared readers still live with the format they read (ADR 3), which is now either a dataset package or the service that produces the format.

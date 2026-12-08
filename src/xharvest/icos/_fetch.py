@@ -5,15 +5,14 @@ an ICOS ecosystem station: its fluxes, meteorology and FLUXNET files, and the
 ancillary measurements, such as LAI, biomass and soil properties, that
 `xharvest.icos.standardise` reads. There is one current archive per station; an
 interim archive, updated monthly, supersedes the station's final one. Discovery
-and download need no credentials, as for `xharvest.fluxnet`, whose portal
-plumbing this shares.
+and download need no credentials, as for `xharvest.fluxnet` (see
+`xharvest._icos_portal`).
 
 Examples:
     >>> from xharvest.icos import fetch
     >>> paths = fetch(["UK-AMo", "GL-ZaH"], "data/raw")  # doctest: +SKIP
 """
 
-import json
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -21,15 +20,8 @@ from os import PathLike
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from .. import _icos_portal as portal
 from ..errors import ProviderError
-from ..fluxnet._fetch import (
-    DATA_URL,
-    HANDLE_URL,
-    SPARQL_URL,
-    download,
-    portal_client,
-    portal_request,
-)
 from ..provenance import is_fetched, save
 
 if TYPE_CHECKING:
@@ -104,11 +96,7 @@ class Station:
     @property
     def object_id(self) -> str:
         """The portal's identifier for the archive, the last part of `object_uri`."""
-        return self.object_uri.rsplit("/", 1)[-1]
-
-
-def _time(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return portal.object_id(self.object_uri)
 
 
 def _station(binding: dict[str, dict[str, str]]) -> Station:
@@ -123,8 +111,8 @@ def _station(binding: dict[str, dict[str, str]]) -> Station:
         name=value("stationName") or "",
         lat=None if lat is None else float(lat),
         lon=None if lon is None else float(lon),
-        start=_time(binding["timeStart"]["value"]),
-        end=_time(binding["timeEnd"]["value"]),
+        start=portal.time(binding["timeStart"]["value"]),
+        end=portal.time(binding["timeEnd"]["value"]),
         file_name=binding["fileName"]["value"],
         object_uri=binding["dobj"]["value"],
         sha256=binding["sha256"]["value"],
@@ -152,16 +140,9 @@ def stations(*, client: "httpx.Client | None" = None) -> list[Station]:
     Raises:
         ProviderError: If the portal cannot be reached or returns an error.
     """
-    with portal_client(client, "icos") as http:
-        body = portal_request(
-            http,
-            "POST",
-            SPARQL_URL,
-            data={"query": STATIONS_QUERY},
-            headers={"Accept": "application/sparql-results+json"},
-        )
+    with portal.client(client, "icos") as http:
+        bindings = portal.select(http, STATIONS_QUERY, "station list")
     try:
-        bindings = json.loads(body)["results"]["bindings"]
         found = [_station(b) for b in bindings]
     except (ValueError, KeyError, TypeError) as err:
         raise ProviderError(
@@ -220,7 +201,7 @@ def fetch(
     station_ids = [station_ids] if isinstance(station_ids, str) else list(station_ids)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    with portal_client(client, "icos") as http:
+    with portal.client(client, "icos") as http:
         available = {s.id: s for s in stations(client=http)}
         missing = [s for s in station_ids if s not in available]
         if missing:
@@ -232,16 +213,18 @@ def fetch(
         for station_id in station_ids:
             station = available[station_id]
             path = out / station.file_name
-            url = f"{DATA_URL}/objects/{station.object_id}"
+            url = f"{portal.DATA_URL}/objects/{station.object_id}"
             paths.append(path)
             if not overwrite and is_fetched(path, url, {}):
                 continue
-            content = download(http, station.object_uri, station.sha256, station_id)
+            content = portal.download(
+                http, station.object_uri, station.sha256, station_id
+            )
             metadata = {
                 "station_id": station.id,
                 "station_name": station.name,
                 "object": station.object_uri,
-                "pid": f"{HANDLE_URL}/{station.object_id}",
+                "pid": f"{portal.HANDLE_URL}/{station.object_id}",
                 "sha256": station.sha256,
                 "citation": station.citation,
                 "licence": station.licence,
