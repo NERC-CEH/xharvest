@@ -127,7 +127,7 @@ def test_a_suffix_mismatch_fails_the_build(cosmos_raw, tmp_path):
     with (
         pytest.raises(
             catena.errors.CatenaValueError,
-            match="Required input cosmos_vwc not provided",
+            match="required input 'cosmos_vwc' of cosmos_vwc_snow_masked is neither loaded",
         ),
         pytest.warns(UserWarning, match="consumed by no node"),
     ):

@@ -131,4 +131,4 @@ exclude-newer = "1 week"
 exclude-newer-package = { xarray-annotated = false, dotdoc = false }
 
 [tool.uv.sources]
-ukceh-catena = { git = "https://github.com/NERC-CEH/catena", branch = "main" }
+ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
