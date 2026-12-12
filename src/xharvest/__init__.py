@@ -1,13 +1,15 @@
 """Harvest environmental data from many providers into xarray-ready netCDF.
 
-Each provider is a subpackage, for example `xharvest.cosmos` for COSMOS-UK.
-A connector downloads raw provider files (`fetch`) and converts them into
-standardised netCDF that catena reads as-is (`standardise`). Some also provide
-contract-annotated node functions for preparation specific to the source, which
-catena finds through its `catena.modules` entry point.
+Subpackages are of two kinds (ADR 4). A service package, such as `xharvest.icoscp`
+for the ICOS Carbon Portal, lists and downloads raw files (`fetch`), each with a
+provenance sidecar. A dataset package, such as `xharvest.fluxnet`, converts them
+into standardised netCDF that catena reads as-is (`standardise`), and may provide
+contract-annotated node functions, which catena finds through its
+`catena.modules` entry point. Where one service serves one dataset, as COSMOS-UK
+does, one package is both.
 
-Third-party dependencies of each provider sit behind an install extra named after
-it, e.g. `pip install "xharvest[cosmos] @ git+https://github.com/NERC-CEH/xharvest"`.
+Third-party dependencies of each service sit behind an install extra named after
+it, e.g. `pip install "xharvest[icoscp] @ git+https://github.com/NERC-CEH/xharvest"`.
 """
 
 from importlib.metadata import version

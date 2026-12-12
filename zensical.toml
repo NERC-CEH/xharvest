@@ -15,38 +15,51 @@ Copyright &copy; 2026 Joe Marsh Rossney
 """
 
 # ADRs are for contributors, read on GitHub, so they are not built. The rendered
-# graphs and variable tables are only included into provider pages.
+# graphs and variable tables are only included into dataset pages.
 exclude_docs = """
 adr/
-providers/_graphs/
-providers/_variables/
+datasets/_graphs/
+datasets/_variables/
 """
 
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started.md" },
   { "Adding a connector" = "adding-a-connector.md" },
-  { "Providers" = [
+  { "Services" = [
     { "COSMOS-UK" = [
-      { "Overview" = "providers/cosmos-uk/index.md" },
-      { "About the data" = "providers/cosmos-uk/data.md" },
-      { "How standardisation works" = "providers/cosmos-uk/standardise.md" },
-      { "Using with catena" = "providers/cosmos-uk/catena.md" },
-      { "Reference" = "providers/cosmos-uk/reference.md" },
+      { "Overview" = "datasets/cosmos-uk/index.md" },
+      { "About the data" = "datasets/cosmos-uk/data.md" },
+      { "How standardisation works" = "datasets/cosmos-uk/standardise.md" },
+      { "Using with catena" = "datasets/cosmos-uk/catena.md" },
+      { "Reference" = "datasets/cosmos-uk/reference.md" },
+    ] },
+    { "ICOS Carbon Portal" = [
+      { "Overview" = "services/icoscp/index.md" },
+      { "Reference" = "services/icoscp/reference.md" },
+    ] },
+  ] },
+  { "Datasets" = [
+    { "COSMOS-UK" = [
+      { "Overview" = "datasets/cosmos-uk/index.md" },
+      { "About the data" = "datasets/cosmos-uk/data.md" },
+      { "How standardisation works" = "datasets/cosmos-uk/standardise.md" },
+      { "Using with catena" = "datasets/cosmos-uk/catena.md" },
+      { "Reference" = "datasets/cosmos-uk/reference.md" },
     ] },
     { "FLUXNET" = [
-      { "Overview" = "providers/fluxnet/index.md" },
-      { "About the data" = "providers/fluxnet/data.md" },
-      { "How standardisation works" = "providers/fluxnet/standardise.md" },
-      { "Using with catena" = "providers/fluxnet/catena.md" },
-      { "Reference" = "providers/fluxnet/reference.md" },
+      { "Overview" = "datasets/fluxnet/index.md" },
+      { "About the data" = "datasets/fluxnet/data.md" },
+      { "How standardisation works" = "datasets/fluxnet/standardise.md" },
+      { "Using with catena" = "datasets/fluxnet/catena.md" },
+      { "Reference" = "datasets/fluxnet/reference.md" },
     ] },
-    { "ICOS" = [
-      { "Overview" = "providers/icos/index.md" },
-      { "About the data" = "providers/icos/data.md" },
-      { "How standardisation works" = "providers/icos/standardise.md" },
-      { "Using with catena" = "providers/icos/catena.md" },
-      { "Reference" = "providers/icos/reference.md" },
+    { "ICOS ETC" = [
+      { "Overview" = "datasets/icos-etc/index.md" },
+      { "About the data" = "datasets/icos-etc/data.md" },
+      { "How standardisation works" = "datasets/icos-etc/standardise.md" },
+      { "Using with catena" = "datasets/icos-etc/catena.md" },
+      { "Reference" = "datasets/icos-etc/reference.md" },
     ] },
   ] },
 ]

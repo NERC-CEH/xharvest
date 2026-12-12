@@ -40,13 +40,10 @@ Documentation = "https://nerc-ceh.github.io/xharvest"
 cosmos = [
     "httpx>=0.28.1",
 ]
-fluxnet = [
+icoscp = [
     "httpx>=0.28.1",
 ]
-icos = [
-    "httpx>=0.28.1",
-]
-all = ["xharvest[cosmos,fluxnet,icos]"]
+all = ["xharvest[cosmos,icoscp]"]
 
 [project.scripts]
 xharvest = "xharvest.cli:main"

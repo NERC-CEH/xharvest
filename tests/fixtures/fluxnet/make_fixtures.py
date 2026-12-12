@@ -4,7 +4,8 @@ Run by hand, from the repository root, when the fixtures need refreshing:
 
     uv run python tests/fixtures/fluxnet/make_fixtures.py
 
-It downloads each site's whole archive with `xharvest.fluxnet.fetch` (27 and 38 MB),
+It downloads each site's whole archive with `xharvest.icoscp.fluxnet.fetch` (27 and
+38 MB),
 then writes a trimmed copy under the same name, holding only what
 `xharvest.fluxnet.standardise` reads:
 
@@ -22,7 +23,7 @@ tests rely on:
 - the sites' soil sensors are at different depths (UK-Cvn at 0.15 and 0.25 m,
   UK-Ags at 0.2 to 0.5 m), so the depth axis is a union.
 
-It also saves the portal's site list, cut to these sites, as `sites.json`.
+It also saves the portal's archive list, cut to these sites, as `archives.json`.
 """
 
 import csv
@@ -36,9 +37,9 @@ from pathlib import Path
 
 import httpx
 
-from xharvest._icos_portal import SPARQL_URL
-from xharvest.fluxnet import fetch
-from xharvest.fluxnet._fetch import SITES_QUERY
+from xharvest.icoscp._archives import query
+from xharvest.icoscp._portal import SPARQL_URL
+from xharvest.icoscp.fluxnet import PRODUCT, fetch
 from xharvest.provenance import sidecar_path
 
 HERE = Path(__file__).parent
@@ -91,7 +92,7 @@ def _trimmed(source: Path, dest: Path, start: date, end: date) -> None:
 
 
 def main() -> None:
-    """Fetch the site archives, trim them, and save the site list."""
+    """Fetch the site archives, trim them, and save the archive list."""
     for old in HERE.glob("*.zip"):
         old.unlink()
         sidecar_path(old).unlink(missing_ok=True)
@@ -104,16 +105,16 @@ def main() -> None:
 
     response = httpx.post(
         SPARQL_URL,
-        data={"query": SITES_QUERY},
+        data={"query": query(PRODUCT)},
         headers={"Accept": "application/sparql-results+json"},
         timeout=120,
     )
     response.raise_for_status()
     body = response.json()
     body["results"]["bindings"] = [
-        b for b in body["results"]["bindings"] if b["siteId"]["value"] in SITES
+        b for b in body["results"]["bindings"] if b["stationId"]["value"] in SITES
     ]
-    (HERE / "sites.json").write_text(json.dumps(body, indent=1) + "\n")
+    (HERE / "archives.json").write_text(json.dumps(body, indent=1) + "\n")
 
 
 if __name__ == "__main__":

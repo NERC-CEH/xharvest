@@ -1,14 +1,17 @@
 {
+  "service": "icoscp",
+  "product": "http://meta.icos-cp.eu/resources/cpmeta/miscFluxnetArchiveProduct",
   "url": "https://data.icos-cp.eu/objects/1ZUP9SKUkeaLUfCFH8xeYoi4",
   "params": {},
-  "retrieved": "2026-11-19T15:13:34Z",
-  "agent": "xharvest 0.2.0.dev1",
+  "retrieved": "2026-12-12T12:58:21Z",
+  "agent": "xharvest 0.2.0",
   "metadata": {
-    "site_id": "UK-Ags",
-    "site_name": "Anglesey",
+    "station_id": "UK-Ags",
+    "station_name": "Anglesey",
     "object": "https://meta.icos-cp.eu/objects/1ZUP9SKUkeaLUfCFH8xeYoi4",
     "pid": "https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4",
     "sha256": "1ZUP9SKUkeaLUfCFH8xeYoi4ZqeIbQ8BwgVcMketP5k",
-    "citation": "Crabtree, D.E., D'Acunha, B., Evans, C., Morrison, R., Riutta, T., van den Berg, M. (2026). Fluxnet Archive Product from Anglesey, 2023\u20132025, FLUXNET, https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4"
+    "citation": "Crabtree, D.E., D'Acunha, B., Evans, C., Morrison, R., Riutta, T., van den Berg, M. (2026). Fluxnet Archive Product from Anglesey, 2023\u20132025, FLUXNET, https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4",
+    "licence": "ICOS CCBY4 Data Licence (https://creativecommons.org/licenses/by/4.0)"
   }
 }

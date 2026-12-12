@@ -134,19 +134,18 @@ def collection(retrievals: dict[Path, Retrieval]) -> str:
     NERC-CEH/xharvest#8.
 
     Raises:
-        ValueError: If a sidecar names no collection, or another one.
+        ValueError: If a file was not fetched from COSMOS-UK, or is from another
+            collection.
     """
     for path, retrieval in retrievals.items():
-        found = retrieval.metadata.get("collection")
-        if found is None:
+        if retrieval.service != "cosmos":
             raise ValueError(
-                f"the sidecar for {path} does not name a COSMOS-UK collection; "
-                "fetch it again with overwrite=True"
+                f"{path} was fetched by {retrieval.service!r}, not COSMOS-UK"
             )
-        if found != COLLECTION:
+        if retrieval.product != COLLECTION:
             raise ValueError(
-                f"{path} is from the COSMOS-UK collection {found!r}; only daily "
-                f"({COLLECTION}) data can be standardised"
+                f"{path} is from the COSMOS-UK collection {retrieval.product!r}; "
+                f"only daily ({COLLECTION}) data can be standardised"
             )
     return COLLECTION
 

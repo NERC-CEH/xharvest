@@ -1,4 +1,4 @@
-"""Nodes that standardise FLUXNET archives from the ICOS Carbon Portal.
+"""Nodes that standardise FLUXNET archives.
 
 `standardise` builds its graph from these and the shared FLUXNET reader in
 `xharvest.fluxnet._archive`, and computes `dataset` from `paths`. Every node acts on all
@@ -15,7 +15,6 @@ import xarray as xr
 from hamilton.function_modifiers import tag
 
 from .. import __version__
-from .._icos_portal import DATA_URL
 from ..errors import ProviderError
 from ..provenance import Retrieval, history_line, is_sidecar, read_sidecar, utc_now
 from ._archive import Site, Table, Variable
@@ -105,7 +104,7 @@ def archive_paths(paths: list[Path]) -> list[Path]:
 
 @tag(action="reads")
 def retrievals(archive_paths: list[Path]) -> dict[Path, Retrieval]:
-    """Read each archive's provenance sidecar, written by `fetch`.
+    """Read each archive's provenance sidecar, written when it was fetched.
 
     The sidecar records where and when the archive was downloaded, and the
     citation the portal gives for it, none of which the archive itself holds.
@@ -114,6 +113,38 @@ def retrievals(archive_paths: list[Path]) -> dict[Path, Retrieval]:
         FileNotFoundError: If an archive has no sidecar.
     """
     return {path: read_sidecar(path) for path in archive_paths}
+
+
+SOURCES = {
+    (
+        "icoscp",
+        "http://meta.icos-cp.eu/resources/cpmeta/miscFluxnetArchiveProduct",
+    ): "ICOS Carbon Portal, https://data.icos-cp.eu",
+}
+"""Each service and product `standardise` reads, as sidecars record them, and how
+`source` names it."""
+
+
+@tag(action="checks")
+def service(retrievals: dict[Path, Retrieval]) -> str:
+    """Check, from their sidecars, that the archives are ones `standardise` reads.
+
+    So far only the FLUXNET release on the ICOS Carbon Portal; the other hubs
+    are NERC-CEH/xharvest#2. Returns the service, as `source` names it.
+
+    Raises:
+        ValueError: If an archive is from another service or product.
+    """
+    found = set()
+    for path, retrieval in retrievals.items():
+        key = (retrieval.service, retrieval.product)
+        if key not in SOURCES:
+            raise ValueError(
+                f"{path} is {retrieval.product!r} from {retrieval.service!r}; "
+                "only the FLUXNET release from icoscp can be standardised"
+            )
+        found.add(SOURCES[key])
+    return "; ".join(sorted(found))
 
 
 @tag(action="selects")
@@ -468,6 +499,7 @@ def global_attributes(
     retrievals: dict[Path, Retrieval],
     checked_sites: dict[Path, Site],
     licences: dict[Path, str],
+    service: str,
 ) -> dict[str, str]:
     """Collect the provenance attributes, and every site's citation.
 
@@ -490,8 +522,7 @@ def global_attributes(
                 }
             )
         ),
-        "source": f"FLUXNET data product (ONEFlux {versions}), ICOS Carbon Portal, "
-        f"{DATA_URL}",
+        "source": f"FLUXNET data product (ONEFlux {versions}), {service}",
         "license": "; ".join(sorted(set(licences.values()))),
         "references": "\n".join(c for c in citations if c),
         "history": "\n".join(history),

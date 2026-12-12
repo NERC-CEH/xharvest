@@ -1,11 +1,11 @@
-"""Survey every current ICOS ETC L2 archive, for `docs/providers/icos/data.md`.
+"""Survey every current ICOS ETC L2 archive, for `docs/datasets/icos-etc/data.md`.
 
 Run through `just survey-icos`, or by hand from the repository root:
 
     uv run python scripts/survey_icos.py [CACHE]
 
 It reads, from each station's current archive on the ICOS Carbon Portal, only
-the files `xharvest.icos.standardise` reads: the ancillary file, the site
+the files `xharvest.icos_etc.standardise` reads: the ancillary file, the site
 metadata, the variable dictionary and the controlled vocabulary. Archives are
 5-330 MB, so the files are read by HTTP range requests rather than downloading
 whole archives; a full survey reads about 60 MB, in a few minutes. Files go to
@@ -32,10 +32,10 @@ from pathlib import Path
 import httpx
 import numpy as np
 
-from xharvest import _icos_portal as portal
 from xharvest.fluxnet import _bif
-from xharvest.icos import _pipeline as pl
-from xharvest.icos import stations
+from xharvest.icos_etc import _pipeline as pl
+from xharvest.icoscp import _portal as portal
+from xharvest.icoscp.etc_l2 import archives
 
 MEMBERS = {
     "ancillary": r"_ANCILLARY_(INTERIM_)?L2\.csv$",
@@ -96,7 +96,7 @@ def fetch(cache: Path) -> dict[str, Path]:
     """Read each current archive's files into `cache`; return station dirs."""
     found = {}
     with httpx.Client(timeout=120) as client:
-        for station in stations(client=client):
+        for station in archives(client=client):
             directory = cache / station.id
             found[station.id] = directory
             stamp = directory / "sha256.txt"

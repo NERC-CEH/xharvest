@@ -1,7 +1,9 @@
 """Provenance sidecars and the provenance attributes of standardised output.
 
-A fetch writes a sidecar next to each raw file, recording the request and when it
-was made, because raw provider files rarely record either. Standardisation reads
+A fetch writes a sidecar next to each raw file, recording the service and product
+it came from, the request, and when it was made, because raw provider files rarely
+record any of them. A dataset package reads the service and product to choose how
+to read the file (ADR 4). Standardisation reads
 the sidecar and writes the provenance onto the dataset as CF/ACDD global
 attributes:
 
@@ -38,6 +40,10 @@ class Retrieval:
     """One request to a provider, as recorded in a sidecar.
 
     Attributes:
+        service: The xharvest service package that fetched the file, e.g.
+            `"icoscp"`.
+        product: The service's own identifier for what was fetched, e.g. a
+            COSMOS-UK collection (`"1D"`) or an ICOS Carbon Portal object spec.
         url: The URL requested, without the query string.
         params: The query parameters sent.
         retrieved: When the response was received, as an ISO 8601 UTC timestamp.
@@ -45,6 +51,8 @@ class Retrieval:
         metadata: Facts about the data the response itself omits, e.g. site names.
     """
 
+    service: str
+    product: str
     url: str
     params: dict[str, Any]
     retrieved: str
@@ -81,6 +89,8 @@ def _replace(path: Path, content: bytes) -> None:
 def save(
     path: str | PathLike,
     content: bytes,
+    service: str,
+    product: str,
     url: str,
     params: dict[str, Any],
     metadata: dict[str, Any] | None = None,
@@ -94,6 +104,8 @@ def save(
     Args:
         path: The raw data file to write.
         content: The response body.
+        service: The xharvest service package fetching it, e.g. `"icoscp"`.
+        product: The service's own identifier for what is fetched.
         url: The URL requested, without the query string.
         params: The query parameters sent.
         metadata: Facts about the data the response itself omits, for
@@ -104,6 +116,8 @@ def save(
     """
     path = Path(path)
     retrieval = Retrieval(
+        service=service,
+        product=product,
         url=url,
         params=params,
         retrieved=utc_now(),
@@ -152,15 +166,23 @@ def read_sidecar(path: str | PathLike) -> Retrieval:
 
     Raises:
         FileNotFoundError: If the file has no sidecar, e.g. because it was not
-            written by a connector's fetch.
+            written by a service's fetch.
+        ValueError: If the sidecar does not record a retrieval, e.g. because
+            it predates the `service` and `product` fields.
     """
     sidecar = sidecar_path(path)
     if not sidecar.exists():
         raise FileNotFoundError(
             f"{path} has no provenance sidecar ({sidecar.name}); "
-            "fetch it with the connector so its provenance is recorded"
+            "fetch it with xharvest so its provenance is recorded"
         )
-    return Retrieval(**json.loads(sidecar.read_text()))
+    try:
+        return Retrieval(**json.loads(sidecar.read_text()))
+    except TypeError:
+        raise ValueError(
+            f"{sidecar} is not a sidecar this version of xharvest reads; "
+            "fetch the file again"
+        ) from None
 
 
 def history_line(retrieval: Retrieval) -> str:

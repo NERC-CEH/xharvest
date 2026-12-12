@@ -2,7 +2,7 @@
 
 ## Installation
 
-Each provider's dependencies sit behind an install extra named after it:
+Each service's dependencies sit behind an install extra named after it:
 
 ```sh
 pip install "xharvest[cosmos] @ git+https://github.com/NERC-CEH/xharvest"
@@ -44,4 +44,4 @@ xharvest cosmos standardise data/raw/*.json --out data/cosmos.nc
 ```
 
 `data/cosmos.nc` is ready for a catena `[inputs.*]` section.
-Each provider's overview says what its standardised output contains; start with [COSMOS-UK](providers/cosmos-uk/index.md).
+Each dataset's overview says what its standardised output contains; start with [COSMOS-UK](datasets/cosmos-uk/index.md).

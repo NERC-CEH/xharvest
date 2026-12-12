@@ -1,7 +1,7 @@
 ## 4. Fetching is organised by service, standardising by dataset
 
-- **Status:** proposed
-- **Date:** 2026-11-25, revised 2026-12-12
+- **Status:** accepted
+- **Date:** 2026-11-25, revised and accepted 2026-12-12
 
 ### Context
 
@@ -70,9 +70,9 @@ It would make COSMOS-UK hard to find for a reader looking for either a service o
 - The ICOS Carbon Portal's client code, now the private `xharvest/_icos_portal.py`, becomes a service package of its own, with a module per product: the FLUXNET release and the ETC L2 archives.
   `fluxnet.sites`, `fluxnet.fetch`, `icos.stations` and `icos.fetch` move into it.
 - FLUXNET is fetched with each service's commands, and standardised once with `xharvest fluxnet standardise`.
-- `xharvest.icos` is a dataset package for the ETC L2 archives; its name no longer says which, and may need to.
-- The names of the portal's service package and of its product subcommands, whether `icos` is renamed, and where the sidecar records service and product, are settled in the pull request that implements this.
-- Sidecars written before that pull request do not record service and product, and are not read; fixtures are regenerated.
+- The portal's service package is `xharvest.icoscp`, after the portal's own `icoscp` libraries, with products `fluxnet` and `etc_l2` (`xharvest icoscp fluxnet`, `xharvest icoscp etc-l2`); `xharvest.icos` becomes `xharvest.icos_etc`.
+- A sidecar records `service` and `product` as fields of its own, beside `url` and `params`, so no service can leave them out; `product` is the service's own identifier, such as a COSMOS-UK collection or a portal object spec.
+  Sidecars written before this do not record them, and are not read.
 - Shared readers still live with the format they read (ADR 3), which is now either a dataset package or the service that produces the format.
 - Typer gives each command group one help panel, so the top-level `--help`, which lists a package that is both under each panel, is formatted by xharvest.
 - The docs site's Providers section becomes Services and Datasets.

@@ -1,4 +1,4 @@
-"""Standardise FLUXNET archives from the ICOS Carbon Portal into one Dataset.
+"""Standardise FLUXNET archives into one Dataset.
 
 `standardise` runs a Hamilton graph built from the nodes in
 `xharvest.fluxnet._pipeline` and the FLUXNET reader, `xharvest.fluxnet._archive`. Each
@@ -28,12 +28,12 @@ MODULES = (_archive, _pipeline)
 
 
 def standardise(paths: Iterable[str | PathLike]) -> xr.Dataset:
-    """Combine FLUXNET archives from the ICOS Carbon Portal into one daily Dataset.
+    """Combine FLUXNET archives into one daily Dataset.
 
     Args:
-        paths: ZIP archives written by `xharvest.fluxnet.fetch`. Provenance
-            sidecars among them are skipped, so a glob over the download
-            directory works.
+        paths: ZIP archives written by `xharvest.icoscp.fluxnet.fetch`.
+            Provenance sidecars among them are skipped, so a glob over the
+            download directory works.
 
     Returns:
         A Dataset with dims `(time, site, depth)`. `depth` is the union of the
@@ -43,8 +43,9 @@ def standardise(paths: Iterable[str | PathLike]) -> xr.Dataset:
         site does not measure is NaN there.
 
     Raises:
-        ValueError: If no archives are given, the sites' UTC offsets differ, or
-            two archives for one site disagree where they overlap.
+        ValueError: If no archives are given, one is from a service or product
+            not read, the sites' UTC offsets differ, or two archives for one
+            site disagree where they overlap.
         FileNotFoundError: If an archive has no provenance sidecar.
         ProviderError: If an archive is not one the connector can read, or a
             kept variable has a unit other than the one standardise expects.

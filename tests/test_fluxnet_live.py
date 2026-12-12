@@ -12,7 +12,7 @@ import zipfile
 import numpy as np
 import pytest
 
-from xharvest import fluxnet
+from xharvest import fluxnet, icoscp
 from xharvest.fluxnet import _archive as fx
 
 pytestmark = pytest.mark.live
@@ -22,7 +22,7 @@ SITE = "UK-Cvn"
 
 @pytest.fixture(scope="module")
 def archive_path(tmp_path_factory):
-    (path,) = fluxnet.fetch(SITE, tmp_path_factory.mktemp("fluxnet"))
+    (path,) = icoscp.fluxnet.fetch(SITE, tmp_path_factory.mktemp("fluxnet"))
     return path
 
 
@@ -45,8 +45,8 @@ def half_hourly(archive_path):
     return starts, {name: values[:, i] for i, name in enumerate(header)}
 
 
-def test_sites():
-    found = {s.id: s for s in fluxnet.sites()}
+def test_archives():
+    found = {a.id: a for a in icoscp.fluxnet.archives()}
     assert found[SITE].name == "Coveney"
     assert found[SITE].file_name.startswith("EUF_UK-Cvn_FLUXNET_")
 
