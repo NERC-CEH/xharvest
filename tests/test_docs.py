@@ -9,6 +9,7 @@ from types import ModuleType
 import pytest
 
 from xharvest._kinds import DATASETS, SERVICES
+from xharvest.cli._sources import fetch_command, python_fetch
 
 ROOT = Path(__file__).parents[1]
 DOCS = ROOT / "docs"
@@ -94,3 +95,12 @@ def test_every_public_name_is_documented(package):
     text = "\n".join(page.read_text() for page in pages)
     missing = [path for path in _public(module, package) if not _documented(path, text)]
     assert not missing, f"not on the {package} pages: {missing}"
+
+
+@pytest.mark.parametrize("package", [p for p in DATASETS if p not in SERVICES], ids=str)
+def test_dataset_overview_names_its_fetch_commands(package):
+    # A dataset that fetches nothing itself says what does, for every source.
+    text = (DOCS / PAGES[package] / "index.md").read_text()
+    for source in importlib.import_module(f"xharvest.{package}").SOURCES:
+        assert fetch_command(*source) in text
+        assert python_fetch(*source) in text

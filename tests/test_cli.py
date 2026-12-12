@@ -1,3 +1,4 @@
+import importlib
 from contextlib import nullcontext
 from datetime import date, datetime
 
@@ -5,7 +6,9 @@ import pytest
 import xarray as xr
 from typer.testing import CliRunner
 
+from xharvest._kinds import DATASETS, SERVICES
 from xharvest.cli import main
+from xharvest.cli._sources import fetch_command
 from xharvest.cli.app import app
 from xharvest.cli.cosmos import _date_or_datetime
 from xharvest.cosmos import _fetch
@@ -207,8 +210,6 @@ def _panels(output: str) -> dict[str, list[str]]:
 
 
 def test_help_lists_services_and_datasets():
-    from xharvest._kinds import DATASETS, SERVICES
-
     result = runner.invoke(app, ["--help"], terminal_width=100)
     assert result.exit_code == 0, result.output
     panels = _panels(result.output)
@@ -220,3 +221,30 @@ def test_a_package_that_is_both_is_one_command():
     result = runner.invoke(app, ["cosmos#dataset", "--help"])
     assert result.exit_code == 2
     assert "cosmos" in runner.invoke(app, ["cosmos", "--help"]).output
+
+
+DATASET_ONLY = [p for p in DATASETS if p not in SERVICES]
+SOURCES = [
+    (package, source)
+    for package in DATASET_ONLY
+    for source in importlib.import_module(f"xharvest.{package}").SOURCES
+]
+
+
+@pytest.mark.parametrize(("package", "source"), SOURCES, ids=str)
+def test_every_source_has_a_fetch_command(package, source):
+    command = fetch_command(*source).split()
+    result = runner.invoke(app, [*command[1:], "--help"])
+    assert result.exit_code == 0, result.output
+
+
+@pytest.mark.parametrize(("package", "source"), SOURCES, ids=str)
+def test_dataset_help_names_its_fetch_commands(package, source):
+    result = runner.invoke(app, [package.replace("_", "-"), "--help"])
+    # Rich wraps help to the terminal, so compare words, not lines.
+    assert f"`{fetch_command(*source)}`" in " ".join(result.output.split())
+
+
+def test_fetch_command_rejects_an_unknown_product():
+    with pytest.raises(KeyError):
+        fetch_command("icoscp", "http://example.org/not-a-product")

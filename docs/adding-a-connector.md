@@ -72,6 +72,7 @@ Standardisation cannot recover where or when a raw file came from, so capture it
 - a service writes every raw file with `xharvest.provenance.save`, which records the service's package name and the service's own identifier for the product, and skips a download only if `provenance.is_fetched` says so;
 - it puts anything else `standardise` needs that the raw file omits, such as COSMOS-UK site names, in the sidecar's `metadata`;
 - a dataset reads the sidecars and, in a `checks` node, accepts only the services and products it can read, choosing its reader from them where services encode the dataset differently;
+- a dataset lists those services and products in a public `SOURCES`, from which its CLI help names the commands that fetch them; `tests/test_cli.py` checks that each names a real command, and `tests/test_docs.py` that the dataset's overview page names it too;
 - the standardised dataset carries the global attributes in `provenance.PROVENANCE_ATTRS`, with `source` naming the service the files came from.
 
 ### Standardised output

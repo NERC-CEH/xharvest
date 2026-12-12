@@ -22,3 +22,7 @@ Fetch the archives with the [ICOS Carbon Portal](../../services/icoscp/reference
 ::: xharvest.fluxnet.to_netcdf
     options:
       heading_level: 3
+
+::: xharvest.fluxnet.SOURCES
+    options:
+      heading_level: 3

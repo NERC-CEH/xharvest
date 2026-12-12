@@ -26,3 +26,7 @@ Fetch the archives with the [ICOS Carbon Portal](../../services/icoscp/reference
 ::: xharvest.icos_etc.GROUPS
     options:
       heading_level: 3
+
+::: xharvest.icos_etc.SOURCES
+    options:
+      heading_level: 3

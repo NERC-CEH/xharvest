@@ -7,9 +7,10 @@ import typer
 
 from .. import fluxnet
 from ..errors import ProviderError
+from ._sources import fetch_help
 
 app = typer.Typer(
-    help="FLUXNET daily flux and meteorology; fetch with `xharvest icoscp fluxnet`.",
+    help=f"FLUXNET daily flux and meteorology. {fetch_help(fluxnet.SOURCES)}",
     no_args_is_help=True,
 )
 

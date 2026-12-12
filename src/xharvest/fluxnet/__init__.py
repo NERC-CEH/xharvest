@@ -5,6 +5,7 @@ FLUXNET release from the ICOS Carbon Portal (`xharvest.icoscp.fluxnet`), and
 fetches nothing itself.
 """
 
+from ._pipeline import SOURCES
 from ._standardise import standardise, to_netcdf
 from ._variables import (
     VARIABLES,
@@ -24,6 +25,7 @@ from ._variables import (
 )
 
 __all__ = [
+    "SOURCES",
     "VARIABLES",
     "AirPressure",
     "AirTemperature",

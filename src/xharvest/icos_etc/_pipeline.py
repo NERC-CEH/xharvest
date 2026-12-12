@@ -691,7 +691,8 @@ SOURCES = {
         "http://meta.icos-cp.eu/resources/cpmeta/etcArchiveProduct",
     ): "ICOS Carbon Portal, https://data.icos-cp.eu",
 }
-"""Each service and product read so far, and how `source` names it."""
+"""Each service and product `standardise` reads, as sidecars record them, and how
+`source` names it."""
 
 
 @tag(action="checks")

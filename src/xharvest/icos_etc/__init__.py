@@ -7,7 +7,7 @@ properties. `standardise` reads one group of them at a time, as records.
 A dataset package (ADR 4): fetch the archives with `xharvest.icoscp.etc_l2`.
 """
 
-from ._pipeline import GROUPS
+from ._pipeline import GROUPS, SOURCES
 from ._standardise import standardise, to_netcdf
 from ._variables import (
     VARIABLES,
@@ -21,6 +21,7 @@ from ._variables import (
 
 __all__ = [
     "GROUPS",
+    "SOURCES",
     "VARIABLES",
     "AreaIndex",
     "Biomass",

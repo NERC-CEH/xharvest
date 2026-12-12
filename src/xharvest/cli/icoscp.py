@@ -60,13 +60,18 @@ def _product(module: ModuleType, what: str, ids_help: str) -> typer.Typer:
     return product
 
 
-app.add_typer(
-    _product(icoscp.fluxnet, "The FLUXNET release", "FLUXNET site codes."),
-    name="fluxnet",
-)
-app.add_typer(
-    _product(
-        icoscp.etc_l2, "ICOS ecosystem stations' ETC L2 archives", "Station codes."
+_PRODUCTS = [
+    ("fluxnet", icoscp.fluxnet, "The FLUXNET release", "FLUXNET site codes."),
+    (
+        "etc-l2",
+        icoscp.etc_l2,
+        "ICOS ecosystem stations' ETC L2 archives",
+        "Station codes.",
     ),
-    name="etc-l2",
-)
+]
+
+COMMANDS = {module.PRODUCT: name for name, module, *_ in _PRODUCTS}
+"""Each product's command group, by the product its sidecars record."""
+
+for _name, _module, _what, _ids_help in _PRODUCTS:
+    app.add_typer(_product(_module, _what, _ids_help), name=_name)

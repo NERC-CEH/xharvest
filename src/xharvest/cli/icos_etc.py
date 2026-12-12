@@ -8,10 +8,11 @@ import typer
 
 from .. import icos_etc
 from ..errors import ProviderError
+from ._sources import fetch_help
 
 app = typer.Typer(
     help="ICOS ecosystem stations' LAI, biomass, canopy height and soil "
-    "measurements; fetch with `xharvest icoscp etc-l2`.",
+    f"measurements. {fetch_help(icos_etc.SOURCES)}",
     no_args_is_help=True,
 )
 
