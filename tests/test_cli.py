@@ -1,4 +1,5 @@
 import importlib
+import re
 from contextlib import nullcontext
 from datetime import date, datetime
 
@@ -196,11 +197,16 @@ def test_icos_etc_group_choices_are_the_groups():
     assert [g.value for g in Group] == list(icos_etc.GROUPS)
 
 
+def _plain(output: str) -> str:
+    """Help output without colour, which Rich forces on GitHub Actions."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", output)
+
+
 def _panels(output: str) -> dict[str, list[str]]:
     """Each help panel's title and the commands listed under it."""
     panels: dict[str, list[str]] = {}
     title = None
-    for line in output.splitlines():
+    for line in _plain(output).splitlines():
         if line.startswith("╭─"):
             title = line.strip("╭─╮ ").split(" ─")[0]
             panels[title] = []
@@ -242,7 +248,7 @@ def test_every_source_has_a_fetch_command(package, source):
 def test_dataset_help_names_its_fetch_commands(package, source):
     result = runner.invoke(app, [package.replace("_", "-"), "--help"])
     # Rich wraps help to the terminal, so compare words, not lines.
-    assert f"`{fetch_command(*source)}`" in " ".join(result.output.split())
+    assert f"`{fetch_command(*source)}`" in " ".join(_plain(result.output).split())
 
 
 def test_fetch_command_rejects_an_unknown_product():
