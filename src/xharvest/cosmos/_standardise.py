@@ -40,9 +40,9 @@ def standardise(paths: Iterable[str | PathLike]) -> xr.Dataset:
         outer-joined on time, so a site with a shorter record is NaN-padded.
 
     Raises:
-        ValueError: If no files are given, they mix collections, a sidecar
-            lacks the collection or a site name, or two files for one site
-            disagree where they overlap.
+        ValueError: If no files are given, one was not fetched from COSMOS-UK's
+            daily collection, a sidecar lacks a site name, or two files for
+            one site disagree where they overlap.
         FileNotFoundError: If a file has no provenance sidecar.
         ProviderError: If a file is not a COSMOS-UK response the connector can read.
     """

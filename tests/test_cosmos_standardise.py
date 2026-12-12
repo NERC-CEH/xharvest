@@ -26,9 +26,9 @@ def _keep_only(*names):
     return change
 
 
-def _set_collection(collection):
+def _set(key, value):
     def change(body):
-        body["metadata"]["collection"] = collection
+        body[key] = value
 
     return change
 
@@ -164,14 +164,14 @@ def test_requires_some_files():
 
 
 def test_rejects_other_collections(cosmos_raw):
-    _edit(sidecar_path(cosmos_raw[0]), _set_collection("30M"))
+    _edit(sidecar_path(cosmos_raw[0]), _set("product", "30M"))
     with pytest.raises(ValueError, match=r"collection '30M'; only daily \(1D\)"):
         standardise(cosmos_raw)
 
 
-def test_requires_the_collection_in_the_sidecar(cosmos_raw):
-    _edit(sidecar_path(cosmos_raw[0]), _set_collection(None))
-    with pytest.raises(ValueError, match="does not name a COSMOS-UK collection"):
+def test_rejects_other_services(cosmos_raw):
+    _edit(sidecar_path(cosmos_raw[0]), _set("service", "icoscp"))
+    with pytest.raises(ValueError, match="fetched by 'icoscp', not COSMOS-UK"):
         standardise(cosmos_raw)
 
 

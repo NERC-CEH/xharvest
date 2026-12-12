@@ -1,8 +1,8 @@
 """Tabulate each connector's standardised variables for its overview page.
 
 Run through `just variables`, which `just docs` runs before each build. Writes
-`docs/providers/_variables/<provider>.md`, the table, and
-`<provider>-dataset.md`, the standardised fixtures as xarray prints them, which
+`docs/datasets/_variables/<dataset>.md`, the table, and
+`<dataset>-dataset.md`, the standardised fixtures as xarray prints them, which
 the page includes and which are not committed.
 
 Both tables come from the committed fixtures, so the build needs no network and a
@@ -13,7 +13,7 @@ table changes only when the fixtures are regenerated:
   unless told otherwise.
 - FLUXNET: the variables of the fixture archives, standardised, with the unit and
   description `standardise` writes.
-- ICOS: the value variables of each group, from the fixture archives, with the
+- ICOS ETC: the value variables of each group, from the fixture archives, with the
   unit and description `standardise` writes.
 """
 
@@ -25,12 +25,12 @@ import xarray as xr
 
 from xharvest.cosmos import standardise as cosmos_standardise
 from xharvest.fluxnet import standardise as fluxnet_standardise
-from xharvest.icos import GROUPS
-from xharvest.icos import standardise as icos_standardise
+from xharvest.icos_etc import GROUPS
+from xharvest.icos_etc import standardise as icos_etc_standardise
 
 ROOT = Path(__file__).parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-OUT = ROOT / "docs" / "providers" / "_variables"
+OUT = ROOT / "docs" / "datasets" / "_variables"
 
 _MARKDOWN = re.compile(r"([\\`*_{}\[\]<>|^~#])")
 
@@ -85,12 +85,12 @@ def fluxnet() -> str:
     return _table(["Name", "Unit", "Profile", "`_QC`", "Description"], rows)
 
 
-def icos() -> str:
+def icos_etc() -> str:
     """The value variables of each group `standardise` reads from ETC archives."""
-    raw = sorted((FIXTURES / "icos").glob("*.zip"))
+    raw = sorted((FIXTURES / "icos_etc").glob("*.zip"))
     rows = []
     for group in GROUPS:
-        ds = icos_standardise(raw, group)
+        ds = icos_etc_standardise(raw, group)
         for name, variable in ds.data_vars.items():
             rows.append(
                 [
@@ -110,7 +110,7 @@ def printed(ds: xr.Dataset) -> str:
 
 
 def main() -> None:
-    """Write every provider's table and printed fixtures."""
+    """Write every dataset's table and printed fixtures."""
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "cosmos.md").write_text(cosmos())
     (OUT / "fluxnet.md").write_text(fluxnet())
@@ -118,9 +118,10 @@ def main() -> None:
     (OUT / "cosmos-dataset.md").write_text(printed(cosmos_standardise(cosmos_raw)))
     fluxnet_raw = sorted((FIXTURES / "fluxnet").glob("*.zip"))
     (OUT / "fluxnet-dataset.md").write_text(printed(fluxnet_standardise(fluxnet_raw)))
-    (OUT / "icos.md").write_text(icos())
-    icos_raw = sorted((FIXTURES / "icos").glob("*.zip"))
-    (OUT / "icos-dataset.md").write_text(printed(icos_standardise(icos_raw, "LAI")))
+    (OUT / "icos_etc.md").write_text(icos_etc())
+    icos_etc_raw = sorted((FIXTURES / "icos_etc").glob("*.zip"))
+    lai = icos_etc_standardise(icos_etc_raw, "LAI")
+    (OUT / "icos_etc-dataset.md").write_text(printed(lai))
 
 
 if __name__ == "__main__":

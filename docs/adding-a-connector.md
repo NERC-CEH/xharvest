@@ -1,6 +1,9 @@
 # Adding a connector
 
-A connector downloads one provider's data, standardises it, declares what the standardised variables look like, and optionally provides catena nodes for preparing it.
+A connector is a service package, a dataset package, or a package that is both ([ADR 4](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0004-services-and-datasets.md)).
+A **service** lists and downloads what a service offers, with provenance, and standardises nothing.
+A **dataset** standardises one dataset, whichever service fetched it, declares what the standardised variables look like, and optionally provides catena nodes for preparing it.
+Where one service serves one dataset, as COSMOS-UK does, one package is both.
 Adding one is a proposal, then a pull request.
 [CONTRIBUTING.md](https://github.com/NERC-CEH/xharvest/blob/main/CONTRIBUTING.md) covers what applies to every contribution: setting up, running the checks, and keeping pinned tools in step.
 
@@ -9,6 +12,7 @@ Adding one is a proposal, then a pull request.
 Open an issue on [NERC-CEH/xharvest](https://github.com/NERC-CEH/xharvest/issues) before writing code, covering:
 
 - **provider and data**: the service, datasets or variables, and who will use them;
+- **services and datasets**: which existing packages it extends, and which it adds, a service, a dataset or both;
 - **licence**: does it allow committing a few days of raw output as a test fixture?
 - **access**: account, API key or licence acceptance;
 - **dependencies**: the client library and what it pulls in (GDAL, say, affects everyone, since all extras share one lockfile);
@@ -19,28 +23,31 @@ A provider whose licence forbids committing fixtures, or whose client library wi
 
 ## Write it
 
-Each provider is a subpackage of `xharvest`; `xharvest.cosmos` is the reference.
+Each service and each dataset is a subpackage of `xharvest`, listed in `SERVICES` or `DATASETS` in `xharvest/_kinds.py`, or both.
+`xharvest.cosmos` is the reference for a package that is both, `xharvest.icoscp` for a service, and `xharvest.fluxnet` for a dataset.
 The [design decisions](https://github.com/NERC-CEH/xharvest/tree/main/docs/adr) explain why the package is shaped this way.
 
-| Module | What it does | May import |
-|---|---|---|
-| `_fetch.py` | `fetch(...) -> list[Path]`: downloads raw files to a directory, skipping any already present. | The provider's client library, through `require` |
-| `_pipeline.py` | The nodes of the standardisation graph (see below). | xarray, `hamilton` |
-| `_standardise.py` | `standardise(paths) -> xr.Dataset`, which runs the graph, and `to_netcdf(paths, out)`. | xarray |
-| `_variables.py` | One contract type per standardised variable, and `VARIABLES`, mapping each variable's name to its type. | `xarray-annotated` |
-| `nodes.py` (optional) | Contract-annotated node functions for source-specific preparation, registered in the `catena.modules` entry-point group. | `xarray-annotated`, `hamilton` |
+| Module | Kind | What it does | May import |
+|---|---|---|---|
+| `_fetch.py`, or a module per product | Service | `fetch(...) -> list[Path]`: downloads raw files to a directory, skipping any already present; and a function listing what can be fetched. | The service's client library, through `require` |
+| `_pipeline.py` | Dataset | The nodes of the standardisation graph (see below). | xarray, `hamilton` |
+| `_standardise.py` | Dataset | `standardise(paths) -> xr.Dataset`, which runs the graph, and `to_netcdf(paths, out)`. | xarray |
+| `_variables.py` | Dataset | One contract type per standardised variable, and `VARIABLES`, mapping each variable's name to its type. | `xarray-annotated` |
+| `nodes.py` (optional) | Dataset | Contract-annotated node functions for source-specific preparation, registered in the `catena.modules` entry-point group. | `xarray-annotated`, `hamilton` |
 
-- `__init__.py` lists the public API in `__all__`; the provider pages document each name in it, as a `:::` reference or by name in backticks.
-  `tests/test_docs.py` checks this, once the page is added to its `PAGES`.
+- A service whose products are listed and fetched separately has a public module per product, as `xharvest.icoscp.fluxnet` and `xharvest.icoscp.etc_l2` do, and a command group per product under the service's.
+- `__init__.py` lists the public API in `__all__`; the package's pages document each name in it, and in each public module it lists, as a `:::` reference or by name in backticks.
+  `tests/test_docs.py` checks this.
 - The CLI command group in `cli/` calls these functions and adds nothing the Python API cannot do.
-- `tests/test_layout.py` enforces the import rules in the table.
-- A reader for a file format other providers also serve goes in its own module of nodes, apart from `_pipeline`, as `xharvest.fluxnet._archive` does for FLUXNET archives.
-  It lives in the connector named for the format, and other connectors import it from there ([ADR 3](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0003-fluxnet-and-icos-connectors.md)).
+  `xharvest --help` lists it under Services or Datasets, from `xharvest/_kinds.py`; a package that is both is listed under each.
+- `tests/test_layout.py` enforces the import rules in the table, and the split: a service has no graph, contracts or nodes, and a dataset never fetches.
+- A reader for a file format other datasets also read goes in its own module of nodes, apart from `_pipeline`, as `xharvest.fluxnet._archive` does for FLUXNET archives.
+  It lives in the dataset named for the format, and other datasets import it from there ([ADR 3](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0003-fluxnet-and-icos-connectors.md)); a reader for a format a service itself produces lives in the service.
 
 ### Standardisation graph
 
 `standardise` runs a Hamilton graph built from `_pipeline.py` and any shared format module, from one input, `paths`, to one output, `dataset`, so a reader can see each thing done to the provider's data.
-A provider whose files hold datasets that share no dimensions, as ICOS ETC archives hold LAI and soil texture, ends instead in one node returning a Dataset for each, names it in `OUTPUT` in `_standardise.py`, and takes the dataset to return as a second argument, `standardise(paths, group)`; `xharvest.icos` does this.
+A dataset package whose files hold datasets that share no dimensions, as ICOS ETC archives hold LAI and soil texture, ends instead in one node returning a Dataset for each, names it in `OUTPUT` in `_standardise.py`, and takes the dataset to return as a second argument, `standardise(paths, group)`; `xharvest.icos_etc` does this.
 [ADR 2](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0002-standardise-as-hamilton-graph.md) gives the reasons; `xharvest.cosmos` is the simplest example, and `xharvest.fluxnet` shows a graph built with a shared format module.
 
 - One node does one thing, to every site and variable at once: never a node per site or per variable, and no dynamic fan-out.
@@ -54,23 +61,25 @@ A provider whose files hold datasets that share no dimensions, as ICOS ETC archi
 
 ### Dependencies
 
-The provider's third-party dependencies go in an extra named after the subpackage, and in `all`.
+A service's third-party dependencies go in an extra named after it, and in `all`.
+A dataset should need none beyond xharvest's own.
 Import them inside the function that needs them, with `xharvest._extras.require`, so the subpackage imports without them.
 
 ### Provenance
 
 Standardisation cannot recover where or when a raw file came from, so capture it at fetch time:
 
-- write every raw file with `xharvest.provenance.save`, and skip a download only if `provenance.is_fetched` says so;
-- put anything else `standardise` needs that the raw file omits, such as COSMOS-UK site names, in the sidecar's `metadata`;
-- give the standardised dataset the global attributes in `provenance.PROVENANCE_ATTRS`.
+- a service writes every raw file with `xharvest.provenance.save`, which records the service's package name and the service's own identifier for the product, and skips a download only if `provenance.is_fetched` says so;
+- it puts anything else `standardise` needs that the raw file omits, such as COSMOS-UK site names, in the sidecar's `metadata`;
+- a dataset reads the sidecars and, in a `checks` node, accepts only the services and products it can read, choosing its reader from them where services encode the dataset differently;
+- the standardised dataset carries the global attributes in `provenance.PROVENANCE_ATTRS`, with `source` naming the service the files came from.
 
 ### Standardised output
 
 netCDF with:
 
 - named dimensions, and at most one time dimension, whose coordinate is `datetime64`, in UTC;
-  where the data cannot tell you which clock the provider's times are in, keep them as written and say so in `time`'s `long_name`, as `icos` does for its stations' local dates ([why](providers/icos/data.md#time-zone));
+  where the data cannot tell you which clock the provider's times are in, keep them as written and say so in `time`'s `long_name`, as `icos_etc` does for its stations' local dates ([why](datasets/icos-etc/data.md#time-zone));
 - a `time_bounds` coordinate (`time` carries `bounds = "time_bounds"`) whenever values aggregate over a period, because providers differ on whether a stamp marks its period's start or end;
 - fill values decoded to NaN, and scale factors applied, but units left as the provider gives them: unit conversion is the consuming node's job;
 - a CF `units` attribute on every data variable, valid under `xarray_annotated.units.use_cf_units()`, and `cell_methods` where the provider says how values were aggregated;
@@ -82,7 +91,7 @@ netCDF with:
 `_variables.py` is the single source of truth for what the standardised variables look like, to catena and to anyone writing a node.
 Each type is `Annotated[xr.DataArray, ...]` with the provider's `Unit` and the `Coords` every variable carries.
 Types with the same unit and coordinates are the same object, since `typing.Annotated` treats equal metadata as equal types, so a name documents intent but does not tell variables apart; `VARIABLES` is what pairs each variable with its contract.
-Name a type after its quantity without a provider prefix (`Precip`, not `CosmosPrecip`); users write `cosmos.Precip`, so the module keeps providers apart.
+Name a type after its quantity without a dataset prefix (`Precip`, not `CosmosPrecip`); users write `cosmos.Precip`, so the module keeps datasets apart.
 Declare `Dims` only if no reasonable selection removes one, and leave `Freq` to consumers unless the provider fixes it.
 Nodes annotate their inputs with these types, and so can users, adding facets with `Annotated[Type, Freq("D")]`.
 `tests/test_contracts.py` checks that `VARIABLES` covers every standardised variable, that the fixtures meet it, and that no node input contradicts it.
@@ -98,41 +107,44 @@ Make settings keyword-only; they keep their names.
 
 - Raise `xharvest.errors.ProviderError` when a provider cannot be reached, rejects a request, or returns something unreadable, with the provider's own message where it gives one.
 - Re-raise the client library's transport errors (e.g. `httpx.TransportError`) as `ProviderError`, so callers handle one exception.
-- Where the provider publishes a checksum, verify each download against it and raise `ProviderError` on a mismatch, as `fluxnet.fetch` does.
+- Where the provider publishes a checksum, verify each download against it and raise `ProviderError` on a mismatch, as `icoscp.fluxnet.fetch` does.
 
 ### Tests
 
 Tests must not touch the network or need credentials.
 
-- Commit a few days of real raw output under `tests/fixtures/<provider>/`, trimmed to what the tests need, with a `make_fixtures.py` that regenerates it.
+- Commit a few days of real raw output under `tests/fixtures/<dataset>/`, trimmed to what the tests need, with a `make_fixtures.py` that regenerates it with the service's `fetch`.
   Never hand-edit fixtures.
   Regenerated data files should be byte-identical; if they are not, the provider has revised its data.
-  Where the provider serves only large files, as ICOS serves whole-site archives, `make_fixtures.py` fetches one with the connector and writes a trimmed copy under the same name, keeping the real sidecar.
+  Where the service serves only large files, as the ICOS Carbon Portal serves whole-site archives, `make_fixtures.py` fetches one and writes a trimmed copy under the same name, keeping the real sidecar.
 - Let `fetch` accept a client (as `cosmos.fetch` takes an `httpx.Client`), and test it against a mock transport serving the fixtures.
 - Test anything that must match the provider's own encoding, such as a checksum, against a value the provider published, not only through the mock.
-  A mock that computes its checksums with the function under test agrees with it whatever it does: `fluxnet.fetch` once rejected 259 of 355 archives because its `sha256` wrote URL-safe base64 where the portal writes standard base64, and every test passed.
+  A mock that computes its checksums with the function under test agrees with it whatever it does: FLUXNET's `fetch` once rejected 259 of 355 archives because its `sha256` wrote URL-safe base64 where the portal writes standard base64, and every test passed.
   `test_sha256_is_in_the_portals_form` checks a known vector instead.
-- Add the connector to `CONNECTORS` in `tests/test_contracts.py`, which checks the standardised output against `VARIABLES` and the node contracts against both; a test fails until you do.
-  A connector with several datasets has an entry for each, named `<provider>-<dataset>`, and its `OUTPUT` goes in `OUTPUTS` in `tests/test_graph.py`.
-- Put tests that call the real API in `test_<provider>_live.py`, marked `live`; `just test-live` runs them.
-  Where practical, include the checks behind the claims on the provider's `data.md`, so a new release re-checks them.
+- Add a dataset to `CONNECTORS` in `tests/test_contracts.py`, which checks the standardised output against `VARIABLES` and the node contracts against both; a test fails until you do.
+  A dataset whose files hold several datasets has an entry for each, named `<package>-<group>`, and its `OUTPUT` goes in `OUTPUTS` in `tests/test_graph.py`.
+- Put tests that call the real API in `test_<package>_live.py`, marked `live`; `just test-live` runs them.
+  Where practical, include the checks behind the claims on the dataset's `data.md`, so a new release re-checks them.
 
 ### Docs
 
-Each provider has a directory under `docs/providers/` holding the same five pages, which `tests/test_docs.py` checks:
+`tests/test_docs.py` checks that every package has its pages, in the nav.
+A dataset, or a package that is both, has a directory under `docs/datasets/` holding five pages:
 
 | Page | Holds |
 |---|---|
-| `index.md` | What a new user needs: install, download, standardise, the variables, and how to cite the data |
+| `index.md` | What a new user needs: install, fetch (or a link to the service that does), standardise, the variables, and how to cite the data |
 | `data.md` | What the data mean, checked against the data |
 | `standardise.md` | The standardisation graph and its node reference |
 | `catena.md` | Contract types, and the catena nodes if there are any |
 | `reference.md` | The CLI and the Python API |
 
-Copy the [COSMOS-UK](providers/cosmos-uk/index.md) pages, and add them to the `zensical.toml` nav, the provider tables in `README.md` and `docs/index.md`, and `PAGES` in `tests/test_docs.py`.
+A service that is not also a dataset has a directory under `docs/services/` holding two: `index.md`, on access, credentials, listing and fetching each product, and `reference.md`.
 
-- `index.md` includes a table of every variable the standardised file can hold (`--8<-- "docs/providers/_variables/<provider>.md"`), which `just variables` draws from the committed fixtures; add a function for the provider to `scripts/render_variables.py`, which also prints the standardised fixtures for the page (`<provider>-dataset.md`).
-- `standardise.md` includes the graph `just graphs` draws (`--8<-- "docs/providers/_graphs/<provider>.html"`), in place of a hand-written list of what `standardise` does. Its nodes link to the node reference on the same page, so the two stay together.
+Copy the [COSMOS-UK](datasets/cosmos-uk/index.md) or [ICOS Carbon Portal](services/icoscp/index.md) pages, and add them to the `zensical.toml` nav, under Services, Datasets, or both, to the tables in `README.md` and `docs/index.md`, and to `PAGES` in `tests/test_docs.py`.
+
+- `index.md` includes a table of every variable the standardised file can hold (`--8<-- "docs/datasets/_variables/<package>.md"`), which `just variables` draws from the committed fixtures; add a function for the dataset to `scripts/render_variables.py`, which also prints the standardised fixtures for the page (`<package>-dataset.md`).
+- `standardise.md` includes the graph `just graphs` draws (`--8<-- "docs/datasets/_graphs/<package>.html"`), in place of a hand-written list of what `standardise` does. Its nodes link to the node reference on the same page, so the two stay together.
 - `data.md` must say what a timestamp means.
   Check claims like this against the data, not only the provider's docs, and record what was checked and how.
 COSMOS-UK's timestamp convention, for example, was settled by summing the API's 30-minute values into daily ones.
@@ -140,5 +152,5 @@ COSMOS-UK's timestamp convention, for example, was settled by summing the API's 
 ## Before opening the pull request
 
 - [ ] `uv run just` passes, and `uv run just test-live` passes against the real API.
-- [ ] The provider pages are in the nav, the provider tables and `PAGES` in `tests/test_docs.py`.
+- [ ] The package's pages are in the nav, the tables in `README.md` and `docs/index.md`, and `PAGES` in `tests/test_docs.py`.
 - [ ] Anything this connector settled that the next one should follow is added to this page.

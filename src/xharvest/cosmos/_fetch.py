@@ -211,9 +211,14 @@ def fetch(
         names = {s.id: s.name for s in sites(client=http)}
         for site_id, path in todo:
             content = _get(http, f"{url}/{site_id}", params)
-            metadata = {
-                "collection": COLLECTION,
-                "site_names": {site_id: names.get(site_id, "")},
-            }
-            save(path, content, f"{url}/{site_id}", params, metadata)
+            metadata = {"site_names": {site_id: names.get(site_id, "")}}
+            save(
+                path,
+                content,
+                "cosmos",
+                COLLECTION,
+                f"{url}/{site_id}",
+                params,
+                metadata,
+            )
     return paths

@@ -4,7 +4,7 @@ BIF is a long CSV table, `SITE_ID, GROUP_ID, VARIABLE_GROUP, VARIABLE, DATAVALUE
 in which the rows sharing a `GROUP_ID` make one entry of a group: one location,
 one sensor's description, one LAI measurement. FLUXNET archives use it for site
 metadata and variable descriptions, and ICOS ETC archives for ancillary
-measurements, so `xharvest.fluxnet._archive` and `xharvest.icos` both read it
+measurements, so `xharvest.fluxnet._archive` and `xharvest.icos_etc` both read it
 from here (ADR 3).
 
 These are plain functions, not graph nodes: the graphs call them inside nodes.

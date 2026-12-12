@@ -1,3 +1,4 @@
+import json
 import re
 import shutil
 
@@ -141,6 +142,20 @@ def test_missing_sidecar_raises(fluxnet_raw):
     sidecar_path(fluxnet_raw[0]).unlink()
     with pytest.raises(FileNotFoundError, match="sidecar"):
         standardise(fluxnet_raw)
+
+
+def test_archives_from_another_product_are_refused(fluxnet_raw):
+    sidecar = sidecar_path(fluxnet_raw[0])
+    body = json.loads(sidecar.read_text())
+    body["product"] = "http://meta.icos-cp.eu/resources/cpmeta/etcArchiveProduct"
+    sidecar.write_text(json.dumps(body))
+    with pytest.raises(ValueError, match="only the FLUXNET release from icoscp"):
+        standardise(fluxnet_raw)
+
+
+def test_source_names_the_service(fluxnet_raw):
+    source = standardise(fluxnet_raw).attrs["source"]
+    assert source.endswith("ICOS Carbon Portal, https://data.icos-cp.eu")
 
 
 def test_sites_with_different_utc_offsets_are_refused(

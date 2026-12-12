@@ -1,10 +1,10 @@
-"""Download and standardise FLUXNET data from the ICOS Carbon Portal.
+"""Standardise FLUXNET archives for catena and xarray.
 
-`sites` and `fetch` need the `fluxnet` extra:
-`pip install "xharvest[fluxnet] @ git+https://github.com/NERC-CEH/xharvest"`.
+A dataset package (ADR 4): it reads archives a service has fetched, so far the
+FLUXNET release from the ICOS Carbon Portal (`xharvest.icoscp.fluxnet`), and
+fetches nothing itself.
 """
 
-from ._fetch import Site, fetch, sites
 from ._standardise import standardise, to_netcdf
 from ._variables import (
     VARIABLES,
@@ -34,13 +34,10 @@ __all__ = [
     "Precip",
     "ProfileQualityFraction",
     "QualityFraction",
-    "Site",
     "SoilTemperature",
     "SoilWaterContent",
     "VapourPressureDeficit",
     "WindSpeed",
-    "fetch",
-    "sites",
     "standardise",
     "to_netcdf",
 ]

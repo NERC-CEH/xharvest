@@ -80,14 +80,14 @@ def fluxnet_raw(tmp_path):
     return paths
 
 
-ICOS_FIXTURES = Path(__file__).parent / "fixtures" / "icos"
+ICOS_ETC_FIXTURES = Path(__file__).parent / "fixtures" / "icos_etc"
 
 
 @pytest.fixture
-def icos_raw(tmp_path):
+def icos_etc_raw(tmp_path):
     """Copies of the trimmed ICOS ETC L2 archives and their sidecars."""
     paths = []
-    for src in sorted(ICOS_FIXTURES.glob("*.zip")):
+    for src in sorted(ICOS_ETC_FIXTURES.glob("*.zip")):
         sidecar = src.with_name(src.stem + ".meta.json")
         (tmp_path / sidecar.name).write_bytes(sidecar.read_bytes())
         (tmp_path / src.name).write_bytes(src.read_bytes())
@@ -98,21 +98,21 @@ def icos_raw(tmp_path):
 class IcosPortal:
     """A stand-in for the ICOS Carbon Portal, serving the fixture archives.
 
-    It answers the FLUXNET site query and the ICOS station query with the real
-    lists, except that each archive's SHA-256 is that of the trimmed fixture it
-    serves, unless `corrupt` names the site or station.
+    It answers the FLUXNET and ETC L2 archive queries with the real lists,
+    except that each archive's SHA-256 is that of the trimmed fixture it serves,
+    unless `corrupt` names the station.
     """
 
     def __init__(self, corrupt: str | None = None):
-        from xharvest._icos_portal import sha256
+        from xharvest.icoscp._portal import sha256
 
         self.requests: list[httpx.Request] = []
-        self.sites = load_json(FLUXNET_FIXTURES / "sites.json")
-        self.stations = load_json(ICOS_FIXTURES / "stations.json")
+        self.fluxnet = load_json(FLUXNET_FIXTURES / "archives.json")
+        self.etc_l2 = load_json(ICOS_ETC_FIXTURES / "archives.json")
         self.archives: dict[str, bytes] = {}
-        for listing, fixtures, key in [
-            (self.sites, FLUXNET_FIXTURES, "siteId"),
-            (self.stations, ICOS_FIXTURES, "stationId"),
+        for listing, fixtures in [
+            (self.fluxnet, FLUXNET_FIXTURES),
+            (self.etc_l2, ICOS_ETC_FIXTURES),
         ]:
             for binding in listing["results"]["bindings"]:
                 object_id = binding["dobj"]["value"].rsplit("/", 1)[-1]
@@ -121,15 +121,15 @@ class IcosPortal:
                     continue
                 content = fixture.read_bytes()
                 self.archives[object_id] = content
-                if binding[key]["value"] != corrupt:
+                if binding["stationId"]["value"] != corrupt:
                     binding["sha256"]["value"] = sha256(content)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if request.url.host == "meta.icos-cp.eu" and request.url.path == "/sparql":
             if b"etcArchiveProduct" in request.content:
-                return httpx.Response(200, json=self.stations)
-            return httpx.Response(200, json=self.sites)
+                return httpx.Response(200, json=self.etc_l2)
+            return httpx.Response(200, json=self.fluxnet)
         if request.url.path == "/licence_accept":
             (object_id,) = json.loads(request.url.params["ids"])
             return httpx.Response(

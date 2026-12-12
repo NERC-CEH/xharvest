@@ -2,11 +2,11 @@
 
 Download environmental data from its providers, and standardise it into netCDF that [catena](https://github.com/NERC-CEH/catena) and xarray read as-is.
 
-| Provider | Extra | Credentials |
-|---|---|---|
-| COSMOS-UK soil moisture and meteorology | `cosmos` | None |
-| FLUXNET daily fluxes and meteorology, from the ICOS Carbon Portal | `fluxnet` | None |
-| ICOS ecosystem stations' LAI, biomass, canopy height and soil measurements | `icos` | None |
+| Dataset | Package | Fetched by | Extra | Credentials |
+|---|---|---|---|---|
+| COSMOS-UK soil moisture and meteorology | `cosmos` | `cosmos` | `cosmos` | None |
+| FLUXNET daily fluxes and meteorology | `fluxnet` | `icoscp` (ICOS Carbon Portal) | `icoscp` | None |
+| ICOS ecosystem stations' LAI, biomass, canopy height and soil measurements | `icos_etc` | `icoscp` (ICOS Carbon Portal) | `icoscp` | None |
 
 ## Installation
 

@@ -11,15 +11,15 @@ import pytest
 from xharvest import _graph
 from xharvest.cosmos import _standardise as cosmos_standardise
 from xharvest.fluxnet import _standardise as fluxnet_standardise
-from xharvest.icos import _standardise as icos_standardise
+from xharvest.icos_etc import _standardise as icos_etc_standardise
 
 GRAPHS = {
     "cosmos": cosmos_standardise.MODULES,
     "fluxnet": fluxnet_standardise.MODULES,
-    "icos": icos_standardise.MODULES,
+    "icos_etc": icos_etc_standardise.MODULES,
 }
 
-OUTPUTS = {"icos": icos_standardise.OUTPUT}
+OUTPUTS = {"icos_etc": icos_etc_standardise.OUTPUT}
 """Each graph's final node, where it is not `dataset`."""
 
 
