@@ -5,7 +5,7 @@
 Each node does one thing, and its colour says what kind of thing; [ADR 2](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0002-standardise-as-hamilton-graph.md#decision) defines each kind.
 Hover over a node for a summary, or click its name for its entry under [Standardisation nodes](#standardisation-nodes), which says what it does and why.
 
---8<-- "docs/datasets/_graphs/icos_etc.html"
+--8<-- "docs/_generated/graphs/icos_etc.html"
 
 Nothing converts units, averages or classifies records, or interpolates between dates.
 The BIF files are parsed with the same reader as FLUXNET's site metadata, `xharvest.fluxnet._bif`.

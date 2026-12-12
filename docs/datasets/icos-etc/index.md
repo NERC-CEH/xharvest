@@ -6,12 +6,10 @@ For the stations' fluxes and meteorology, use [FLUXNET](../fluxnet/index.md), wh
 
 | | |
 |---|---|
-| Install | `pip install "xharvest[icoscp] @ git+https://github.com/NERC-CEH/xharvest"`, for fetching |
-| Credentials | None |
-| Licence | ICOS CC BY 4.0 data licence, as the portal states for each archive |
 | Cite | One citation per station (see [Citing the data](#citing-the-data)) |
 | Groups | LAI, biomass, canopy height, soil texture, soil stocks |
 | catena nodes | None yet (see [Using with catena](catena.md)) |
+--8<-- "docs/_generated/usage/icos_etc-summary.md"
 
 Of the 93 stations with a current ETC L2 archive, 84 have ancillary measurements, but not all of every kind: 82 report LAI, 80 biomass, 54 soil texture and 31 soil stocks (see [Coverage](data.md#coverage)).
 In the UK only UK-AMo is an ICOS ecosystem station, and it has no soil measurements.
@@ -22,15 +20,7 @@ The dataset package is a first implementation for research use, and takes shortc
 
 Download the archives with the ICOS Carbon Portal service, which picks each station's current archive and records its citation and licence in its sidecar:
 
-```python
-from xharvest import icos_etc, icoscp
-
-raw = icoscp.etc_l2.fetch(["UK-AMo", "DE-Har"], "data/raw")
-```
-
-```sh
-xharvest icoscp etc-l2 fetch UK-AMo DE-Har --out data/raw
-```
+--8<-- "docs/_generated/usage/icos_etc-fetch.md"
 
 Each archive (5-330 MB) also holds the station's fluxes and meteorology, which this dataset does not read.
 [ICOS Carbon Portal](../../services/icoscp/index.md#etc-l2-archives) says which archive is current, and how a new monthly version is fetched.
@@ -39,14 +29,7 @@ Each archive (5-330 MB) also holds the station's fluxes and meteorology, which t
 
 `standardise` reads one group of measurements at a time, from any number of archives:
 
-```python
-lai = icos_etc.standardise(raw, "LAI")
-icos_etc.to_netcdf(raw, "data/soil_tex.nc", "SOIL_TEX")
-```
-
-```sh
-xharvest icos-etc standardise data/raw/*.zip --group LAI --out data/lai.nc
-```
+--8<-- "docs/_generated/usage/icos_etc-standardise.md"
 
 `GROUPS` lists the groups and their value variables: `LAI`, `BIOMASS`, `HEIGHTC`, `SOIL_TEX` and `SOIL_STOCK`, the archive's BIF group names without `GRP_`.
 Sidecars among the paths are skipped, so a glob over the download directory works.
@@ -85,13 +68,13 @@ The result has one dim, `record`, over every station's records:
 
 The test fixtures' LAI, from UK-AMo in 2023, DE-Har and FI-Kmp, prints as:
 
---8<-- "docs/datasets/_variables/icos_etc-dataset.md"
+--8<-- "docs/_generated/variables/icos_etc-dataset.md"
 
 ### Variables
 
 Units are the CF units `standardise` writes; descriptions are the archive's own, from its variable dictionary.
 
---8<-- "docs/datasets/_variables/icos_etc.md"
+--8<-- "docs/_generated/variables/icos_etc.md"
 
 ## Limitations
 
@@ -106,7 +89,7 @@ The first implementation takes these shortcuts:
 The licence requires a citation for every station used.
 `fetch` records each archive's citation, as the portal gives it, in its sidecar, and `standardise` lists them in the `references` attribute, for example:
 
-> Nemitz, E., Callaghan, N., Cash, J., Coyle, M., Coyle, M., Fincham, W., Grenier, M., Harvey, D., Helfter, C., Jones, M., Leeson, S., Levy, P., Mullinger, N., Ocallaghan, F., van Dijk, N., Vandome, E., Yeung, K. (2026). ETC L2 ARCHIVE from Auchencorth Moss, 2021-01-01–2026-08-31, ICOS RI, <https://hdl.handle.net/11676/M6gyVbSMpTn4eDb_usFEuYhN>
+--8<-- "docs/_generated/usage/icos_etc-citation.md"
 
 ## More
 

@@ -22,6 +22,5 @@ tmp/
 # OS
 .DS_Store
 
-# Rendered at docs build time by `just graphs` and `just variables`
-docs/datasets/_graphs/
-docs/datasets/_variables/
+# Rendered at docs build time by `just graphs`, `just variables` and `just usage`
+docs/_generated/
