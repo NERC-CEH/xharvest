@@ -5,12 +5,10 @@
 
 | | |
 |---|---|
-| Install | `pip install "xharvest[cosmos] @ git+https://github.com/NERC-CEH/xharvest"` |
-| Credentials | None |
-| Licence | [Open Government Licence v3](http://www.nationalarchives.gov.uk/doc/open-government-licence), as stated by the API |
 | Cite | [EIDC release](https://doi.org/10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31) (see [Citing the data](#citing-the-data)) |
 | Resolution | Daily only |
 | catena nodes | Section `[cosmos]` (see [Using with catena](catena.md)) |
+--8<-- "docs/_generated/usage/cosmos-summary.md"
 
 !!! warning "Daily data only"
 
@@ -18,20 +16,7 @@
 
 ## Download
 
-```python
-from datetime import date
-from xharvest import cosmos
-
-cosmos.sites()  # identifiers, names, locations and periods of record
-raw = cosmos.fetch(["ALIC1", "MOORH"], date(2025, 1, 1), date(2025, 3, 31), "data/raw")
-```
-
-or from the command line:
-
-```sh
-xharvest cosmos sites
-xharvest cosmos fetch ALIC1 MOORH --start 2025-01-01 --end 2025-03-31 --out data/raw
-```
+--8<-- "docs/_generated/usage/cosmos-fetch.md"
 
 - `fetch` writes one CoverageJSON file per site, with a `.meta.json` provenance sidecar.
 - A file that already holds the same request is skipped; pass `overwrite=True` (`--overwrite`) to download again.
@@ -49,13 +34,7 @@ chosen = [
 
 ## Standardise
 
-```python
-cosmos.to_netcdf(raw, "data/cosmos.nc")
-```
-
-```sh
-xharvest cosmos standardise data/raw/*_1D_*.json --out data/cosmos.nc
-```
+--8<-- "docs/_generated/usage/cosmos-standardise.md"
 
 Sidecars among the paths are skipped, so a glob over the download directory works.
 Files from separate periods can be joined, such as January 2025 and January 2026, and the gap between them stays a gap: `time` holds only what was fetched, rather than NaN for the months nobody asked for.
@@ -81,7 +60,7 @@ The result has dims `(time, site)`:
 Open the file with `xr.open_dataset("data/cosmos.nc")`.
 The test fixtures, two sites over overlapping fortnights with seven parameters, print as:
 
---8<-- "docs/datasets/_variables/cosmos-dataset.md"
+--8<-- "docs/_generated/variables/cosmos-dataset.md"
 
 ### Variables
 
@@ -89,7 +68,7 @@ The test fixtures, two sites over overlapping fortnights with seven parameters, 
 A site without a parameter's sensor has NaN for it.
 Names, units, aggregation methods and descriptions are the API's own, drawn from the site list in the test fixtures, so the table changes only when the fixtures are regenerated.
 
---8<-- "docs/datasets/_variables/cosmos.md"
+--8<-- "docs/_generated/variables/cosmos.md"
 
 ## Citing the data
 

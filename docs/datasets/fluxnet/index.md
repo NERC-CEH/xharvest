@@ -5,12 +5,10 @@ The [ICOS Carbon Portal](https://www.icos-cp.eu) hosts the FLUXNET data product,
 
 | | |
 |---|---|
-| Install | `pip install "xharvest[icoscp] @ git+https://github.com/NERC-CEH/xharvest"`, for fetching |
-| Credentials | None |
-| Licence | CC BY 4.0, as each archive's data policy states |
 | Cite | One citation per site (see [Citing the data](#citing-the-data)) |
 | Resolution | Daily only |
 | catena nodes | None yet (see [Using with catena](catena.md)) |
+--8<-- "docs/_generated/usage/fluxnet-summary.md"
 
 The dataset package is partial ([#11](https://github.com/NERC-CEH/xharvest/issues/11)): daily files only, a fixed set of variables for soil moisture and ecosystem carbon modelling, tested on UK sites.
 The archives come from several networks, not only ICOS: the first part of the file name says which (`ICOS`, `EUF` for the European Fluxes Database, `JPF`, `CNF`, `KOF`, `FLX`, `SAEON`).
@@ -20,28 +18,14 @@ In the UK only UK-AMo is an ICOS station; the other UK sites are `EUF`.
 
 Download the archives with the ICOS Carbon Portal service, which lists every site with an archive and records each archive's citation in its sidecar:
 
-```python
-from xharvest import fluxnet, icoscp
-
-raw = icoscp.fluxnet.fetch(["UK-Cvn", "UK-AMo"], "data/raw")
-```
-
-```sh
-xharvest icoscp fluxnet fetch UK-Cvn UK-AMo --out data/raw
-```
+--8<-- "docs/_generated/usage/fluxnet-fetch.md"
 
 Each archive holds the site's whole record, so there is no date range: select a period after standardising.
 [ICOS Carbon Portal](../../services/icoscp/index.md#fluxnet-release) says how to choose sites, and how archives are checked and kept.
 
 ## Standardise
 
-```python
-fluxnet.to_netcdf(raw, "data/fluxnet.nc")
-```
-
-```sh
-xharvest fluxnet standardise data/raw/*.zip --out data/fluxnet.nc
-```
+--8<-- "docs/_generated/usage/fluxnet-standardise.md"
 
 Sidecars among the paths are skipped, so a glob over the download directory works.
 Sites whose data keep different local standard times (see [Timestamps](data.md#timestamps)) cannot share a file, and raise; the UK sites are all UTC+0.
@@ -67,7 +51,7 @@ The result has dims `(time, site, depth)`:
 Open the file with `xr.open_dataset("data/fluxnet.nc")`.
 The test fixtures, two UK sites over overlapping fortnights, print as:
 
---8<-- "docs/datasets/_variables/fluxnet-dataset.md"
+--8<-- "docs/_generated/variables/fluxnet-dataset.md"
 
 ### Variables
 
@@ -75,14 +59,14 @@ The test fixtures, two UK sites over overlapping fortnights, print as:
 Each `_QC` is the fraction of the day's half-hours that were measured or gap-filled with good quality (see [Quality flags](data.md#quality-flags)).
 Units are the CF units `standardise` writes; descriptions are the archives' own, drawn from the test fixtures (UK-Ags and UK-Cvn).
 
---8<-- "docs/datasets/_variables/fluxnet.md"
+--8<-- "docs/_generated/variables/fluxnet.md"
 
 ## Citing the data
 
 The licence requires a citation for every site used.
 `fetch` records each archive's citation, as the portal gives it, in its sidecar, and `standardise` lists them in the `references` attribute, for example:
 
-> D'Acunha, B., Evans, C., Morrison, R., Riutta, T., Shuckburgh, E., van den Berg, M. (2026). Fluxnet Archive Product from Coveney, 2023–2024, FLUXNET, <https://hdl.handle.net/11676/37X3GrWRM7AEcdIt8WRasg1l>
+--8<-- "docs/_generated/usage/fluxnet-citation.md"
 
 Each archive's `DATA_POLICY_LICENSE_AND_INSTRUCTIONS.txt` gives the acknowledgements each network also requires.
 

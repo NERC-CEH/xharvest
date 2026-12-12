@@ -11,6 +11,7 @@ When there is snow on the ground the neutron counts no longer reflect soil moist
 On those days (`snow == 1`), COSMOS-UK reports a `cosmos_vwc` estimated from the counts before the snow, which shows up as a constant run of values.
 To drop them, set them to NaN with xarray:
 
+<!-- not run -->
 ```python
 vwc = ds.cosmos_vwc.where(ds.snow != 1)
 ```

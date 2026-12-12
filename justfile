@@ -23,8 +23,13 @@ graphs:
 variables:
   python scripts/render_variables.py
 
+# Write each page's install, fetch and standardise snippets, from the code and fixtures.
+[group('docs')]
+usage:
+  python scripts/render_usage.py
+
 [private]
-pre-docs: graphs variables
+pre-docs: graphs variables usage
 
 # Replaces the template's: `--strict` fails on any warning, such as a graph node
 # whose link to its entry does not resolve.

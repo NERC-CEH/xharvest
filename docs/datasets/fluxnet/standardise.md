@@ -5,7 +5,7 @@
 Each node does one thing, and its colour says what kind of thing; [ADR 2](https://github.com/NERC-CEH/xharvest/blob/main/docs/adr/0002-standardise-as-hamilton-graph.md#decision) defines each kind.
 Hover over a node for a summary, or click its name for its entry under [Standardisation nodes](#standardisation-nodes), which says what it does and why.
 
---8<-- "docs/datasets/_graphs/fluxnet.html"
+--8<-- "docs/_generated/graphs/fluxnet.html"
 
 Nothing converts units, filters on quality flags, or fills gaps.
 Gap-filled values come from ONEFlux, upstream; the `_QC` fractions say how much of each day was filled.

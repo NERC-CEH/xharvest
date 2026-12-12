@@ -1,7 +1,7 @@
 """Tabulate each connector's standardised variables for its overview page.
 
 Run through `just variables`, which `just docs` runs before each build. Writes
-`docs/datasets/_variables/<dataset>.md`, the table, and
+`docs/_generated/variables/<dataset>.md`, the table, and
 `<dataset>-dataset.md`, the standardised fixtures as xarray prints them, which
 the page includes and which are not committed.
 
@@ -30,7 +30,7 @@ from xharvest.icos_etc import standardise as icos_etc_standardise
 
 ROOT = Path(__file__).parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-OUT = ROOT / "docs" / "datasets" / "_variables"
+OUT = ROOT / "docs" / "_generated" / "variables"
 
 _MARKDOWN = re.compile(r"([\\`*_{}\[\]<>|^~#])")
 
