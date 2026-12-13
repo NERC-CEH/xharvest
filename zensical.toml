@@ -24,42 +24,18 @@ _generated/
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started.md" },
-  { "Adding a connector" = "adding-a-connector.md" },
-  { "Services" = [
-    { "COSMOS-UK" = [
-      { "Overview" = "datasets/cosmos-uk/index.md" },
-      { "About the data" = "datasets/cosmos-uk/data.md" },
-      { "How standardisation works" = "datasets/cosmos-uk/standardise.md" },
-      { "Using with catena" = "datasets/cosmos-uk/catena.md" },
-      { "Reference" = "datasets/cosmos-uk/reference.md" },
-    ] },
-    { "ICOS Carbon Portal" = [
-      { "Overview" = "services/icoscp/index.md" },
-      { "Reference" = "services/icoscp/reference.md" },
-    ] },
-  ] },
+  { "Standardised files" = "output.md" },
+  { "Using with catena" = "catena.md" },
   { "Datasets" = [
-    { "COSMOS-UK" = [
-      { "Overview" = "datasets/cosmos-uk/index.md" },
-      { "About the data" = "datasets/cosmos-uk/data.md" },
-      { "How standardisation works" = "datasets/cosmos-uk/standardise.md" },
-      { "Using with catena" = "datasets/cosmos-uk/catena.md" },
-      { "Reference" = "datasets/cosmos-uk/reference.md" },
-    ] },
-    { "FLUXNET" = [
-      { "Overview" = "datasets/fluxnet/index.md" },
-      { "About the data" = "datasets/fluxnet/data.md" },
-      { "How standardisation works" = "datasets/fluxnet/standardise.md" },
-      { "Using with catena" = "datasets/fluxnet/catena.md" },
-      { "Reference" = "datasets/fluxnet/reference.md" },
-    ] },
-    { "ICOS ETC" = [
-      { "Overview" = "datasets/icos-etc/index.md" },
-      { "About the data" = "datasets/icos-etc/data.md" },
-      { "How standardisation works" = "datasets/icos-etc/standardise.md" },
-      { "Using with catena" = "datasets/icos-etc/catena.md" },
-      { "Reference" = "datasets/icos-etc/reference.md" },
-    ] },
+    { "COSMOS-UK" = "datasets/cosmos-uk.md" },
+    { "FLUXNET" = "datasets/fluxnet.md" },
+    { "ICOS ETC" = "datasets/icos-etc.md" },
+  ] },
+  { "Services" = [
+    { "ICOS Carbon Portal" = "services/icoscp.md" },
+  ] },
+  { "Contributing" = [
+    { "Adding a connector" = "adding-a-connector.md" },
   ] },
 ]
 
@@ -136,8 +112,8 @@ pygments_lang_class = true
 [project.markdown_extensions.pymdownx.magiclink]
 [project.markdown_extensions.pymdownx.mark]
 [project.markdown_extensions.pymdownx.smartsymbols]
-# Includes each provider's standardisation graph, drawn by `just graphs`; a
-# missing file fails the build.
+# Includes the generated graphs, tables and usage snippets; a missing file fails
+# the build.
 [project.markdown_extensions.pymdownx.snippets]
 base_path = ["."]
 check_paths = true
