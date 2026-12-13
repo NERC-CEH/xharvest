@@ -51,6 +51,14 @@ def test_archives():
     assert found[SITE].file_name.startswith("EUF_UK-Cvn_FLUXNET_")
 
 
+def test_fetch_records_the_portals_bibtex(archive_path):
+    from xharvest.provenance import read_sidecar
+
+    metadata = read_sidecar(archive_path).metadata
+    assert metadata["bibtex"].startswith("@misc{")
+    assert metadata["pid"] in metadata["bibtex"]
+
+
 def test_fetch_and_standardise(archive_path):
     ds = fluxnet.standardise([archive_path])
     assert ds.sizes["time"] >= 365

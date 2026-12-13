@@ -3,7 +3,7 @@
   "product": "http://meta.icos-cp.eu/resources/cpmeta/miscFluxnetArchiveProduct",
   "url": "https://data.icos-cp.eu/objects/37X3GrWRM7AEcdIt8WRasg1l",
   "params": {},
-  "retrieved": "2026-12-12T12:58:16Z",
+  "retrieved": "2026-12-13T21:36:23Z",
   "agent": "xharvest 0.2.0",
   "metadata": {
     "station_id": "UK-Cvn",
@@ -12,6 +12,7 @@
     "pid": "https://hdl.handle.net/11676/37X3GrWRM7AEcdIt8WRasg1l",
     "sha256": "37X3GrWRM7AEcdIt8WRasg1l6quY2MYbdnrZ9Kh3EfY",
     "citation": "D'Acunha, B., Evans, C., Morrison, R., Riutta, T., Shuckburgh, E., van den Berg, M. (2026). Fluxnet Archive Product from Coveney, 2023\u20132024, FLUXNET, https://hdl.handle.net/11676/37X3GrWRM7AEcdIt8WRasg1l",
+    "bibtex": "@misc{https://hdl.handle.net/11676/37X3GrWRM7AEcdIt8WRasg1l,\r\n  author={D'Acunha, Brenda and Evans, Chris and Morrison, Ross and Riutta, Terhi and Shuckburgh, Emily and van den Berg, Merit},\r\n  title={Fluxnet Archive Product from Coveney, 2023\u20132024},\r\n  year={2026},\r\n  url={https://hdl.handle.net/11676/37X3GrWRM7AEcdIt8WRasg1l},\r\n  publisher={Ecosystem Thematic Centre},\r\n  copyright={http://meta.icos-cp.eu/ontologies/cpmeta/icosLicence},\r\n  pid={11676/37X3GrWRM7AEcdIt8WRasg1l}\r\n}",
     "licence": "ICOS CCBY4 Data Licence (https://creativecommons.org/licenses/by/4.0)"
   }
 }

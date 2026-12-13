@@ -3,7 +3,7 @@
   "product": "http://meta.icos-cp.eu/resources/cpmeta/etcArchiveProduct",
   "url": "https://data.icos-cp.eu/objects/9kTZs-WWolX0mUAsyq9ZM0ot",
   "params": {},
-  "retrieved": "2026-12-12T12:58:48Z",
+  "retrieved": "2026-12-13T21:36:56Z",
   "agent": "xharvest 0.2.0",
   "metadata": {
     "station_id": "FI-Kmp",
@@ -12,6 +12,7 @@
     "pid": "https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot",
     "sha256": "9kTZs+WWolX0mUAsyq9ZM0ot3gIvEDFI7Bxp6SpYExI",
     "citation": "J\u00e4rvi, L., Chan, T., Keronen, P., Kolari, P., Siivola, E. (2026). ETC L2 ARCHIVE from Kumpula, 2018\u20132025, ICOS RI, https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot",
+    "bibtex": "@misc{https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot,\r\n  author={J\u00e4rvi, Leena and Chan, Tommy and Keronen, Petri and Kolari, Pasi and Siivola, Erkki},\r\n  title={ETC L2 ARCHIVE from Kumpula, 2018\u20132025},\r\n  year={2026},\r\n  url={https://hdl.handle.net/11676/9kTZs-WWolX0mUAsyq9ZM0ot},\r\n  publisher={Ecosystem Thematic Centre},\r\n  copyright={http://meta.icos-cp.eu/ontologies/cpmeta/icosLicence},\r\n  pid={11676/9kTZs-WWolX0mUAsyq9ZM0ot}\r\n}",
     "licence": "ICOS CCBY4 Data Licence (https://creativecommons.org/licenses/by/4.0)"
   }
 }

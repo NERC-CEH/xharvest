@@ -201,6 +201,7 @@ def fetch(
                 "pid": f"{portal.HANDLE_URL}/{archive.object_id}",
                 "sha256": archive.sha256,
                 "citation": archive.citation,
+                "bibtex": portal.bibtex(http, archive.object_uri),
                 "licence": archive.licence,
             }
             save(path, content, SERVICE, product, url, {}, metadata)

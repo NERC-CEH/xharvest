@@ -49,11 +49,20 @@ def test_fetch_writes_archive_and_sidecar(icos_portal, tmp_path):
     assert retrieval.metadata["pid"].endswith("/11676/37X3GrWRM7AEcdIt8WRasg1l")
     assert retrieval.metadata["sha256"] == sha256(path.read_bytes())
     assert "Coveney" in retrieval.metadata["citation"]
+    assert retrieval.metadata["bibtex"].startswith("@misc{")
+    assert "Coveney" in retrieval.metadata["bibtex"]
+
+
+def test_fetch_records_the_portals_bibtex(icos_portal, tmp_path):
+    fetch("UK-Cvn", tmp_path, client=icos_portal.client())
+    (asked,) = [r for r in icos_portal.requests if r.url.host == "meta.icos-cp.eu"][1:]
+    assert asked.url.path == "/objects/37X3GrWRM7AEcdIt8WRasg1l"
+    assert asked.headers["accept"] == "application/json"
 
 
 def test_fetch_accepts_the_licence_before_downloading(icos_portal, tmp_path):
     fetch("UK-Cvn", tmp_path, client=icos_portal.client())
-    accept, download = icos_portal.requests[1:]
+    accept, download = icos_portal.requests[1:3]
     assert accept.url.path == "/licence_accept"
     assert accept.url.params["ids"] == '["37X3GrWRM7AEcdIt8WRasg1l"]'
     assert download.headers["cookie"] == "CpLicenseAcceptedFor=37X3GrWRM7AEcdIt8WRasg1l"

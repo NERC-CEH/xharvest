@@ -110,6 +110,7 @@ class IcosPortal:
         self.fluxnet = load_json(FLUXNET_FIXTURES / "archives.json")
         self.etc_l2 = load_json(ICOS_ETC_FIXTURES / "archives.json")
         self.archives: dict[str, bytes] = {}
+        self.bibtex: dict[str, str] = {}
         for listing, fixtures in [
             (self.fluxnet, FLUXNET_FIXTURES),
             (self.etc_l2, ICOS_ETC_FIXTURES),
@@ -121,6 +122,8 @@ class IcosPortal:
                     continue
                 content = fixture.read_bytes()
                 self.archives[object_id] = content
+                sidecar = load_json(fixture.with_name(fixture.stem + ".meta.json"))
+                self.bibtex[object_id] = sidecar["metadata"].get("bibtex", "")
                 if binding["stationId"]["value"] != corrupt:
                     binding["sha256"]["value"] = sha256(content)
 
@@ -130,6 +133,12 @@ class IcosPortal:
             if b"etcArchiveProduct" in request.content:
                 return httpx.Response(200, json=self.etc_l2)
             return httpx.Response(200, json=self.fluxnet)
+        if request.url.host == "meta.icos-cp.eu" and request.url.path.startswith(
+            "/objects/"
+        ):
+            object_id = request.url.path.rsplit("/", 1)[-1]
+            references = {"citationBibTex": self.bibtex.get(object_id, "")}
+            return httpx.Response(200, json={"references": references})
         if request.url.path == "/licence_accept":
             (object_id,) = json.loads(request.url.params["ids"])
             return httpx.Response(
@@ -152,7 +161,11 @@ class IcosPortal:
     @property
     def downloads(self) -> list[httpx.Request]:
         """Requests that returned an archive."""
-        return [r for r in self.requests if r.url.path.startswith("/objects/")]
+        return [
+            r
+            for r in self.requests
+            if r.url.host == "data.icos-cp.eu" and r.url.path.startswith("/objects/")
+        ]
 
     def client(self) -> httpx.Client:
         return httpx.Client(transport=httpx.MockTransport(self))
