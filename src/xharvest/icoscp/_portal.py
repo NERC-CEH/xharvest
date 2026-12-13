@@ -101,6 +101,28 @@ def sha256(content: bytes) -> str:
     return base64.b64encode(digest).decode().rstrip("=")
 
 
+def bibtex(client: "httpx.Client", object_uri: str) -> str:
+    """The BibTeX the portal publishes for a data object, or "" if it gives none.
+
+    Args:
+        client: The client to ask with.
+        object_uri: The object's landing page, e.g.
+            `"https://meta.icos-cp.eu/objects/<id>"`, which answers with the
+            object's metadata when asked for JSON.
+
+    Raises:
+        ProviderError: If the portal cannot be reached, returns an error, or
+            answers with something other than the object's metadata.
+    """
+    body = request(client, "GET", object_uri, headers={"Accept": "application/json"})
+    try:
+        return json.loads(body).get("references", {}).get("citationBibTex") or ""
+    except (ValueError, AttributeError) as err:
+        raise ProviderError(
+            f"cannot read the ICOS Carbon Portal's metadata for {object_uri}: {err!r}"
+        ) from None
+
+
 def download(
     client: "httpx.Client", object_uri: str, expected_sha256: str, label: str
 ) -> bytes:

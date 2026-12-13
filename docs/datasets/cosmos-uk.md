@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Cite | [EIDC release](https://doi.org/10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31) (see [Citing the data](#citing-the-data)) |
+| Cite | The EIDC release [@cosmos-uk] (see [Citing the data](#citing-the-data)) |
 | Resolution | Daily only |
 | catena nodes | Section `[cosmos]` (see [Using with catena](#using-with-catena)) |
 --8<-- "docs/_generated/usage/cosmos-summary.md"
@@ -89,9 +89,9 @@ vwc = ds.cosmos_vwc.where(ds.snow != 1)
     - The API has neither, so a value from the API may be infilled or estimated without saying so.
 
 - The API serves live data with no DOI.
-- For published work, cite the most recent quality-controlled release on the EIDC, for example:
+- For published work, cite the most recent quality-controlled release on the EIDC [@cosmos-uk].
 
-> Stanley, S., et al. (2026). Daily and sub-daily hydrometeorological and soil moisture data (2013-2025) [COSMOS-UK]. NERC EDS Environmental Information Data Centre. <https://doi.org/10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31>
+<!-- bibliography -->
 
 ## Using with catena
 

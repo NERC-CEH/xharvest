@@ -3,7 +3,7 @@
   "product": "http://meta.icos-cp.eu/resources/cpmeta/miscFluxnetArchiveProduct",
   "url": "https://data.icos-cp.eu/objects/1ZUP9SKUkeaLUfCFH8xeYoi4",
   "params": {},
-  "retrieved": "2026-12-12T12:58:21Z",
+  "retrieved": "2026-12-13T21:36:29Z",
   "agent": "xharvest 0.2.0",
   "metadata": {
     "station_id": "UK-Ags",
@@ -12,6 +12,7 @@
     "pid": "https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4",
     "sha256": "1ZUP9SKUkeaLUfCFH8xeYoi4ZqeIbQ8BwgVcMketP5k",
     "citation": "Crabtree, D.E., D'Acunha, B., Evans, C., Morrison, R., Riutta, T., van den Berg, M. (2026). Fluxnet Archive Product from Anglesey, 2023\u20132025, FLUXNET, https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4",
+    "bibtex": "@misc{https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4,\r\n  author={Crabtree, Dafydd Ergyn and D'Acunha, Brenda and Evans, Chris and Morrison, Ross and Riutta, Terhi and van den Berg, Merit},\r\n  title={Fluxnet Archive Product from Anglesey, 2023\u20132025},\r\n  year={2026},\r\n  url={https://hdl.handle.net/11676/1ZUP9SKUkeaLUfCFH8xeYoi4},\r\n  publisher={Ecosystem Thematic Centre},\r\n  copyright={http://meta.icos-cp.eu/ontologies/cpmeta/icosLicence},\r\n  pid={11676/1ZUP9SKUkeaLUfCFH8xeYoi4}\r\n}",
     "licence": "ICOS CCBY4 Data Licence (https://creativecommons.org/licenses/by/4.0)"
   }
 }

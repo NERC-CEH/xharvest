@@ -168,9 +168,11 @@ mean_gai = lai.where(
 ## Citing the data
 
 - The licence requires a citation for every station used.
-- `standardise` lists each archive's citation, as the portal gives it, in the `references` attribute, for example:
-
+- `standardise` lists each archive's citation, as the portal gives it, in the `references` attribute.
+- Each archive's sidecar holds the portal's BibTeX for it, under `bibtex` in its `metadata`.
 --8<-- "docs/_generated/usage/icos_etc-citation.md"
+
+<!-- bibliography -->
 
 ## Using with catena
 

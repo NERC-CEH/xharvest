@@ -127,9 +127,11 @@
 ## Citing the data
 
 - The licence requires a citation for every site used.
-- `standardise` lists each archive's citation, as the portal gives it, in the `references` attribute, for example:
-
+- `standardise` lists each archive's citation, as the portal gives it, in the `references` attribute.
+- Each archive's sidecar holds the portal's BibTeX for it, under `bibtex` in its `metadata`.
 --8<-- "docs/_generated/usage/fluxnet-citation.md"
+
+<!-- bibliography -->
 
 - Each archive's `DATA_POLICY_LICENSE_AND_INSTRUCTIONS.txt` gives the acknowledgements each network also requires.
 
