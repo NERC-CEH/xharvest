@@ -129,6 +129,14 @@ custom_checkbox = true
 [project.markdown_extensions.pymdownx.tilde]
 
 
+# Citations
+# ---------
+# Every dataset citation, from `docs/_generated/references.bib`, which `just usage`
+# writes; a key missing from it fails the build.
+[project.markdown_extensions.zensical_pandoc_citations]
+bibliography = "docs/_generated/references.bib"
+strict = true
+
 # Mkdocstrings
 # ------------
 [project.plugins.mkdocstrings.handlers.python]

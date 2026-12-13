@@ -9,12 +9,17 @@ Run through `just usage`, which `just docs` runs before each build. Writes
 - `<dataset>-fetch.md`: how to list and fetch what the dataset reads, in Python
   and on the command line;
 - `<dataset>-standardise.md`: how to standardise it;
-- `<dataset>-citation.md`: a citation the standardised fixtures carry, if any;
+- `<dataset>-citation.md`: a bullet citing the fixture archives, if their
+  sidecars record BibTeX;
 - `<service>-<product>.md`: how to list and fetch one product of a service.
+
+It also writes `docs/_generated/references.bib`, the bibliography the docs cite
+from: `docs/references.bib`, then the BibTeX each fixture sidecar records, keyed
+`<dataset>-<station>`.
 
 Everything comes from the code and the committed fixtures: the commands from the
 CLI and each dataset's `SOURCES`, the identifiers and dates from the fixtures'
-sidecars, the licence and citation from the standardised fixtures. So the
+sidecars, the licence from the standardised fixtures. So the
 examples are real requests, and `tests/test_docs_examples.py` runs them.
 """
 
@@ -35,6 +40,7 @@ from xharvest.provenance import Retrieval, is_sidecar, read_sidecar, sidecar_pat
 ROOT = Path(__file__).parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "docs" / "_generated" / "usage"
+BIBLIOGRAPHY = ROOT / "docs" / "_generated" / "references.bib"
 SOURCE = "git+https://github.com/NERC-CEH/xharvest"
 RAW = "data/raw"
 
@@ -176,12 +182,34 @@ def summary_snippet(dataset: str) -> str:
     )
 
 
+def _bibtex(dataset: str) -> dict[str, str]:
+    """The portal's BibTeX for each fixture archive, keyed `<dataset>-<station>`."""
+    entries = {}
+    for path in raw_fixtures(dataset):
+        metadata = read_sidecar(path).metadata
+        if not metadata.get("bibtex"):
+            continue
+        key = f"{dataset}-{metadata['station_id']}"
+        entry = metadata["bibtex"].replace("\r\n", "\n")
+        entries[key] = re.sub(r"^@(\w+)\{[^,]*,", rf"@\1{{{key},", entry)
+    return dict(sorted(entries.items()))
+
+
+def bibliography() -> str:
+    """`docs/references.bib`, then the portal's entries for every fixture archive."""
+    entries = [(ROOT / "docs" / "references.bib").read_text().rstrip()]
+    for dataset in DATASETS:
+        entries += _bibtex(dataset).values()
+    return "\n\n".join(entries) + "\n"
+
+
 def citation_snippet(dataset: str) -> str | None:
-    """The first citation in the standardised fixtures' `references`, quoted."""
-    references = standardised(dataset).attrs.get("references")
-    if not references:
+    """A bullet citing every fixture archive, from the bibliography."""
+    keys = _bibtex(dataset)
+    if not keys:
         return None
-    return f"> {_links(references.splitlines()[0])}\n"
+    cited = "; ".join(f"@{key}" for key in keys)
+    return f"- The test fixtures' archives, for example, are cited as [{cited}].\n"
 
 
 def product_snippet(source: Source, dataset: str) -> str:
@@ -214,10 +242,11 @@ def snippets() -> dict[str, str]:
 
 
 def main() -> None:
-    """Write every snippet."""
+    """Write every snippet, and the bibliography."""
     OUT.mkdir(parents=True, exist_ok=True)
     for name, text in snippets().items():
         (OUT / name).write_text(text)
+    BIBLIOGRAPHY.write_text(bibliography())
 
 
 if __name__ == "__main__":

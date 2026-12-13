@@ -67,6 +67,7 @@ docs = [
     "mkdocs-typer2[termynal]>=0.4.1",
     "mkdocstrings-python>=2.0.5",
     "zensical>=0.0.52",
+    "zensical-pandoc-citations>=0.1.0rc1",
 ]
 # Tests cover every connector, so they need every extra, and catena itself for the
 # end-to-end pipeline test.
