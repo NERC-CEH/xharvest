@@ -2,14 +2,14 @@
 
 import importlib
 import re
+import runpy
 import tomllib
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-from xharvest._kinds import DATASETS, SERVICES
-from xharvest.cli._sources import fetch_command, python_fetch
+from xharvest._kinds import CREDENTIALS, DATASETS, SERVICES
 
 ROOT = Path(__file__).parents[1]
 DOCS = ROOT / "docs"
@@ -97,10 +97,49 @@ def test_every_public_name_is_documented(package):
     assert not missing, f"not on the {package} pages: {missing}"
 
 
-@pytest.mark.parametrize("package", [p for p in DATASETS if p not in SERVICES], ids=str)
-def test_dataset_overview_names_its_fetch_commands(package):
-    # A dataset that fetches nothing itself says what does, for every source.
-    text = (DOCS / PAGES[package] / "index.md").read_text()
-    for source in importlib.import_module(f"xharvest.{package}").SOURCES:
-        assert fetch_command(*source) in text
-        assert python_fetch(*source) in text
+@pytest.fixture(scope="session")
+def usage() -> dict[str, str]:
+    """The generated usage snippets, by file name."""
+    return runpy.run_path(str(ROOT / "scripts" / "render_usage.py"))["snippets"]()
+
+
+def _includes(page: Path) -> set[str]:
+    pattern = r'^--8<-- "docs/_generated/usage/([^"]+)"$'
+    return set(re.findall(pattern, page.read_text(), re.MULTILINE))
+
+
+def test_every_generated_snippet_is_included(usage):
+    included = set().union(*(_includes(p) for p in DOCS.rglob("*.md")))
+    assert sorted(set(usage) - included) == []
+
+
+@pytest.mark.parametrize("package", DATASETS)
+def test_dataset_overview_includes_its_usage(package):
+    included = _includes(DOCS / PAGES[package] / "index.md")
+    for kind in ["summary", "fetch", "standardise"]:
+        assert f"{package}-{kind}.md" in included
+
+
+@pytest.mark.parametrize("package", [p for p in SERVICES if p not in DATASETS])
+def test_service_overview_includes_each_product(package):
+    commands = importlib.import_module(f"xharvest.cli.{package}").COMMANDS
+    included = _includes(DOCS / PAGES[package] / "index.md")
+    assert f"{package}-summary.md" in included
+    assert {f"{package}-{c}.md" for c in commands.values()} <= included
+
+
+def test_every_service_says_what_credentials_it_needs():
+    assert sorted(CREDENTIALS) == sorted(SERVICES)
+
+
+def test_install_commands_name_real_extras():
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    extras = set(pyproject["project"]["optional-dependencies"])
+    pages = [*DOCS.rglob("*.md"), ROOT / "README.md"]
+    named = {
+        extra
+        for page in pages
+        for found in re.findall(r"xharvest\[([\w,]+)\]", page.read_text())
+        for extra in found.split(",")
+    }
+    assert named <= extras

@@ -1494,6 +1494,15 @@ wheels = [
 ]
 
 [[package]]
+name = "sybil"
+version = "10.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/8a/0be1965fde349571cd31b4e9c993f9716bd9d2ff9827fed5ee780de392bd/sybil-10.2.0.tar.gz", hash = "sha256:b2a41dd63aad5f6a348d95b1e957361df2bd0f5d88db071b14854411cb4cdecd", size = 86597, upload-time = "2026-11-22T15:19:22.706Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0f/9d/3acf537c2bcb5a5e3ade95f9645439eeb1c26435e766c6ad65a87c500f5f/sybil-10.2.0-py3-none-any.whl", hash = "sha256:21d1d3ca56f40bac5d05cf6d7719a53b8ee8265c13cc151014ea4cf296d7abe5", size = 41512, upload-time = "2026-11-22T15:19:21.594Z" },
+]
+
+[[package]]
 name = "termynal"
 version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1793,6 +1802,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "rust-just" },
+    { name = "sybil" },
     { name = "ukceh-catena" },
     { name = "xharvest", extra = ["all"] },
     { name = "zensical" },
@@ -1807,6 +1817,7 @@ test = [
     { name = "coverage" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "sybil" },
     { name = "ukceh-catena" },
     { name = "xharvest", extra = ["all"] },
 ]
@@ -1837,6 +1848,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.17.4" },
     { name = "rust-just", specifier = ">=1.57.0" },
+    { name = "sybil", specifier = ">=10.2.0" },
     { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?rev=v0.5.0" },
     { name = "xharvest", extras = ["all"] },
     { name = "zensical", specifier = ">=0.0.52" },
@@ -1851,6 +1863,7 @@ test = [
     { name = "coverage", specifier = ">=7.15.2" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "sybil", specifier = ">=10.2.0" },
     { name = "ukceh-catena", git = "https://github.com/NERC-CEH/catena?rev=v0.5.0" },
     { name = "xharvest", extras = ["all"] },
 ]

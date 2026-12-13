@@ -1,7 +1,7 @@
 """Draw each connector's standardisation graph for its `standardise.md` page.
 
 Run through `just graphs`, which `just docs` runs before each build. Writes
-`docs/datasets/_graphs/<dataset>.html`, which the page includes and which is
+`docs/_generated/graphs/<dataset>.html`, which the page includes and which is
 not committed. Needs the `docs` dependency group and the Graphviz `dot` binary.
 
 The fragment holds the graph, drawn with dotdoc: each node is filled by its
@@ -36,7 +36,7 @@ GRAPHS = {
     "fluxnet": fluxnet.MODULES,
     "icos_etc": icos_etc.MODULES,
 }
-OUT = Path(__file__).parents[1] / "docs" / "datasets" / "_graphs"
+OUT = Path(__file__).parents[1] / "docs" / "_generated" / "graphs"
 
 # Each light fill to its dark counterpart; Hamilton fills input nodes white.
 DARK = {_graph.COLOURS[a]: _graph.DARK_COLOURS[a] for a in _graph.ACTIONS}

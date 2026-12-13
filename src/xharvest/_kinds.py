@@ -10,3 +10,6 @@ SERVICES = ("cosmos", "icoscp")
 
 DATASETS = ("cosmos", "fluxnet", "icos_etc")
 """Packages that standardise a dataset, whichever service fetched it."""
+
+CREDENTIALS: dict[str, str | None] = {"cosmos": None, "icoscp": None}
+"""What each service needs to fetch, as its docs pages say; None for nothing."""

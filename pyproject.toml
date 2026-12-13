@@ -76,6 +76,7 @@ test = [
     "coverage>=7.15.2",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
+    "sybil>=10.2.0",
 ]
 
 # The import name, which uv_build would otherwise derive from `name`.

@@ -15,11 +15,10 @@ Copyright &copy; 2026 Joe Marsh Rossney
 """
 
 # ADRs are for contributors, read on GitHub, so they are not built. The rendered
-# graphs and variable tables are only included into dataset pages.
+# graphs, variable tables and usage snippets are only included into other pages.
 exclude_docs = """
 adr/
-datasets/_graphs/
-datasets/_variables/
+_generated/
 """
 
 nav = [
