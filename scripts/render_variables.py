@@ -1,4 +1,4 @@
-"""Tabulate each connector's standardised variables for its overview page.
+"""Tabulate each connector's standardised variables for its page.
 
 Run through `just variables`, which `just docs` runs before each build. Writes
 `docs/_generated/variables/<dataset>.md`, the table, and

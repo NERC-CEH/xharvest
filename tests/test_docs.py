@@ -15,24 +15,14 @@ ROOT = Path(__file__).parents[1]
 DOCS = ROOT / "docs"
 
 PAGES = {
-    "cosmos": "datasets/cosmos-uk",
-    "icoscp": "services/icoscp",
-    "fluxnet": "datasets/fluxnet",
-    "icos_etc": "datasets/icos-etc",
+    "cosmos": "datasets/cosmos-uk.md",
+    "icoscp": "services/icoscp.md",
+    "fluxnet": "datasets/fluxnet.md",
+    "icos_etc": "datasets/icos-etc.md",
 }
-"""Each package's directory of pages, relative to `docs/`."""
-
-DATASET_PAGES = ["index.md", "data.md", "standardise.md", "catena.md", "reference.md"]
-"""The pages every dataset, and every package that is both, has, in nav order."""
-
-SERVICE_PAGES = ["index.md", "reference.md"]
-"""The pages a service that is not also a dataset has, in nav order."""
+"""Each package's page, relative to `docs/`."""
 
 PACKAGES = list(dict.fromkeys(SERVICES + DATASETS))
-
-
-def _pages(package: str) -> list[str]:
-    return DATASET_PAGES if package in DATASETS else SERVICE_PAGES
 
 
 def _nav() -> dict[str, list[str]]:
@@ -53,18 +43,18 @@ def test_every_package_has_pages():
     assert sorted(PAGES) == sorted(PACKAGES)
 
 
-@pytest.mark.parametrize("package", PACKAGES)
-def test_every_package_has_its_pages(package):
-    directory = DOCS / PAGES[package]
-    assert sorted(p.name for p in directory.glob("*.md")) == sorted(_pages(package))
+def test_every_package_page_is_a_package():
+    found = [*(DOCS / "datasets").rglob("*"), *(DOCS / "services").rglob("*")]
+    assert sorted(str(p.relative_to(DOCS)) for p in found) == sorted(PAGES.values())
 
 
 @pytest.mark.parametrize(
-    ("section", "packages"), [("Services", SERVICES), ("Datasets", DATASETS)]
+    ("section", "packages"),
+    [("Datasets", DATASETS), ("Services", [p for p in SERVICES if p not in DATASETS])],
 )
-def test_the_nav_lists_each_package_under_its_kinds(section, packages):
-    expected = [f"{PAGES[p]}/{page}" for p in packages for page in _pages(p)]
-    assert _nav()[section] == expected
+def test_the_nav_lists_each_package_once(section, packages):
+    # A package that is both is listed under Datasets only.
+    assert _nav()[section] == [PAGES[p] for p in packages]
 
 
 def _public(module: ModuleType, prefix: str) -> list[str]:
@@ -91,10 +81,9 @@ def _documented(path: str, text: str) -> bool:
 @pytest.mark.parametrize("package", PACKAGES)
 def test_every_public_name_is_documented(package):
     module = importlib.import_module(f"xharvest.{package}")
-    pages = sorted((DOCS / PAGES[package]).glob("*.md"))
-    text = "\n".join(page.read_text() for page in pages)
+    text = (DOCS / PAGES[package]).read_text()
     missing = [path for path in _public(module, package) if not _documented(path, text)]
-    assert not missing, f"not on the {package} pages: {missing}"
+    assert not missing, f"not on the {package} page: {missing}"
 
 
 @pytest.fixture(scope="session")
@@ -114,16 +103,16 @@ def test_every_generated_snippet_is_included(usage):
 
 
 @pytest.mark.parametrize("package", DATASETS)
-def test_dataset_overview_includes_its_usage(package):
-    included = _includes(DOCS / PAGES[package] / "index.md")
+def test_dataset_page_includes_its_usage(package):
+    included = _includes(DOCS / PAGES[package])
     for kind in ["summary", "fetch", "standardise"]:
         assert f"{package}-{kind}.md" in included
 
 
 @pytest.mark.parametrize("package", [p for p in SERVICES if p not in DATASETS])
-def test_service_overview_includes_each_product(package):
+def test_service_page_includes_each_product(package):
     commands = importlib.import_module(f"xharvest.cli.{package}").COMMANDS
-    included = _includes(DOCS / PAGES[package] / "index.md")
+    included = _includes(DOCS / PAGES[package])
     assert f"{package}-summary.md" in included
     assert {f"{package}-{c}.md" for c in commands.values()} <= included
 

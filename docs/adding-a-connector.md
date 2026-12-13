@@ -72,7 +72,7 @@ Standardisation cannot recover where or when a raw file came from, so capture it
 - a service writes every raw file with `xharvest.provenance.save`, which records the service's package name and the service's own identifier for the product, and skips a download only if `provenance.is_fetched` says so;
 - it puts anything else `standardise` needs that the raw file omits, such as COSMOS-UK site names, in the sidecar's `metadata`;
 - a dataset reads the sidecars and, in a `checks` node, accepts only the services and products it can read, choosing its reader from them where services encode the dataset differently;
-- a dataset lists those services and products in a public `SOURCES`, from which its CLI help names the commands that fetch them; `tests/test_cli.py` checks that each names a real command, and `tests/test_docs.py` that the dataset's overview page names it too;
+- a dataset lists those services and products in a public `SOURCES`, from which its CLI help names the commands that fetch them; `tests/test_cli.py` checks that each names a real command, and `tests/test_docs.py` that the dataset's page names it too;
 - the standardised dataset carries the global attributes in `provenance.PROVENANCE_ATTRS`, with `source` naming the service the files came from.
 
 ### Standardised output
@@ -80,7 +80,7 @@ Standardisation cannot recover where or when a raw file came from, so capture it
 netCDF with:
 
 - named dimensions, and at most one time dimension, whose coordinate is `datetime64`, in UTC;
-  where the data cannot tell you which clock the provider's times are in, keep them as written and say so in `time`'s `long_name`, as `icos_etc` does for its stations' local dates ([why](datasets/icos-etc/data.md#time-zone));
+  where the data cannot tell you which clock the provider's times are in, keep them as written and say so in `time`'s `long_name`, as `icos_etc` does for its stations' local dates ([why](datasets/icos-etc.md#time-zone));
 - a `time_bounds` coordinate (`time` carries `bounds = "time_bounds"`) whenever values aggregate over a period, because providers differ on whether a stamp marks its period's start or end;
 - fill values decoded to NaN, and scale factors applied, but units left as the provider gives them: unit conversion is the consuming node's job;
 - a CF `units` attribute on every data variable, valid under `xarray_annotated.units.use_cf_units()`, and `cell_methods` where the provider says how values were aggregated;
@@ -125,47 +125,35 @@ Tests must not touch the network or need credentials.
 - Add a dataset to `CONNECTORS` in `tests/test_contracts.py`, which checks the standardised output against `VARIABLES` and the node contracts against both; a test fails until you do.
   A dataset whose files hold several datasets has an entry for each, named `<package>-<group>`, and its `OUTPUT` goes in `OUTPUTS` in `tests/test_graph.py`.
 - Put tests that call the real API in `test_<package>_live.py`, marked `live`; `just test-live` runs them.
-  Where practical, include the checks behind the claims on the dataset's `data.md`, so a new release re-checks them.
+  Where practical, include the checks behind the claims under the dataset's About the data, so a new release re-checks them.
 
 ### Docs
 
-`tests/test_docs.py` checks that every package has its pages, in the nav.
-A dataset, or a package that is both, has a directory under `docs/datasets/` holding five pages:
-
-| Page | Holds |
-|---|---|
-| `index.md` | What a new user needs: install, fetch (or a link to the service that does), standardise, the variables, and how to cite the data |
-| `data.md` | What the data mean, checked against the data |
-| `standardise.md` | The standardisation graph and its node reference |
-| `catena.md` | Contract types, and the catena nodes if there are any |
-| `reference.md` | The CLI and the Python API |
-
-A service that is not also a dataset has a directory under `docs/services/` holding two: `index.md`, on access, credentials, listing and fetching each product, and `reference.md`.
-
-Copy the [COSMOS-UK](datasets/cosmos-uk/index.md) or [ICOS Carbon Portal](services/icoscp/index.md) pages, and add them to the `zensical.toml` nav, under Services, Datasets, or both, to the tables in `README.md` and `docs/index.md`, and to `PAGES` in `tests/test_docs.py`.
-
-A page is generated from the code and the fixtures wherever it can be, so it cannot drift from them; `just docs` writes the generated parts to `docs/_generated/`, which is not committed, and the pages include them with `--8<--`.
+- Each package has one page: `docs/datasets/<name>.md` for a dataset or a package that is both, `docs/services/<name>.md` for a service that is not also a dataset.
+- A dataset's page has these sections, in this order: Fetch, Standardise (with Variables), About the data, Citing the data, Using with catena, How standardisation works, Reference.
+- A service's page has: List and fetch, a section per product, Reference.
+- Copy the [COSMOS-UK](datasets/cosmos-uk.md) or [ICOS Carbon Portal](services/icoscp.md) page, and add it to the `zensical.toml` nav (a package that is both goes under Datasets only), to the tables in `README.md` and `docs/index.md`, and to `PAGES` in `tests/test_docs.py`, which fails until you do.
+- Say only what differs from [Standardised files](output.md) and [Using with catena](catena.md); add to those pages anything every dataset shares.
+- A page is generated from the code and the fixtures wherever it can be, so it cannot drift from them.
+- `just docs` writes the generated parts to `docs/_generated/`, which is not committed, and the page includes them with `--8<--`:
 
 | Part | How |
 |---|---|
-| Install, credentials and licence rows of an overview's table | Generated by `just usage` (`<package>-summary.md`), from the service's extra, `CREDENTIALS` in `xharvest/_kinds.py`, and the standardised fixtures' `license`; include it as the table's last line |
+| Install, credentials and licence rows of the page's opening table | Generated by `just usage` (`<package>-summary.md`), from the service's extra, `CREDENTIALS` in `xharvest/_kinds.py`, and the standardised fixtures' `license`; include it as the table's last line |
 | Fetch and standardise examples, in Python and the CLI | Generated by `just usage` (`<package>-fetch.md`, `<package>-standardise.md`, and `<service>-<product>.md` for a service's page), from the CLI and the fixtures' sidecars, so they request what the fixtures hold |
 | A citation example | Generated by `just usage` (`<package>-citation.md`), from the standardised fixtures' `references` |
 | The table of variables, and the standardised fixtures as printed | Generated by `just variables` (`<package>.md`, `<package>-dataset.md`); add a function for the dataset to `scripts/render_variables.py` |
 | The standardisation graph | Drawn by `just graphs` (`<package>.html`), in place of a hand-written list of what `standardise` does; its nodes link to the node reference on the same page |
-| What `fetch` does, on a service's page | The docstrings, included with `:::` and their argument sections turned off, rather than repeated |
+| The CLI and Python API reference | The CLI from the typer app with mkdocs-typer2, and the API from docstrings with `:::` |
 | Any other example | Hand-written, and run: `tests/test_docs_examples.py` runs every Python and shell block on every page, and the README, in order, against the fixtures and the mock services; it uses [Sybil](https://sybil.readthedocs.io), so mark a fragment that cannot run with `<!-- skip: next -->` on the line before it |
-| What the data mean, judgement calls, limitations | Hand-written |
+| What the data mean, judgement calls, limitations | Hand-written, under About the data |
 
-A new service needs its listing and fetch calls added to `_list` and `_fetch` in `scripts/render_usage.py`, and its mock to `conftest.py`.
-`tests/test_docs.py` checks that every generated snippet is included, and that each overview includes its own.
-
-- `data.md` must say what a timestamp means.
-  Check claims like this against the data, not only the provider's docs, and record what was checked and how.
-COSMOS-UK's timestamp convention, for example, was settled by summing the API's 30-minute values into daily ones.
+- A new service needs its listing and fetch calls added to `_list` and `_fetch` in `scripts/render_usage.py`, and its mock to `conftest.py`.
+- `tests/test_docs.py` checks that every generated snippet is included, and that each page includes its own.
+- About the data must say what a timestamp means, checked against the data rather than only the provider's docs, with what was checked and how; COSMOS-UK's timestamp convention, for example, was settled by summing the API's 30-minute values into daily ones.
 
 ## Before opening the pull request
 
 - [ ] `uv run just` passes, and `uv run just test-live` passes against the real API.
-- [ ] The package's pages are in the nav, the tables in `README.md` and `docs/index.md`, and `PAGES` in `tests/test_docs.py`.
+- [ ] The package's page is in the nav, the tables in `README.md` and `docs/index.md`, and `PAGES` in `tests/test_docs.py`.
 - [ ] Anything this connector settled that the next one should follow is added to this page.

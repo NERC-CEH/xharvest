@@ -4,7 +4,7 @@ Run through `just usage`, which `just docs` runs before each build. Writes
 `docs/_generated/usage/`, which is not committed:
 
 - `<dataset>-summary.md`: the install, credentials and licence rows of the
-  dataset overview's table, and `<service>-summary.md` the first two for a
+  dataset page's opening table, and `<service>-summary.md` the first two for a
   service's;
 - `<dataset>-fetch.md`: how to list and fetch what the dataset reads, in Python
   and on the command line;
@@ -152,7 +152,7 @@ def _links(text: str) -> str:
 
 
 def service_summary_snippet(service: str) -> str:
-    """The install and credentials rows of a service's overview table."""
+    """The install and credentials rows of a service page's opening table."""
     return (
         f'| Install | `pip install "xharvest[{service}] @ {SOURCE}"` |\n'
         f"| Credentials | {CREDENTIALS[service] or 'None'} |\n"
@@ -160,7 +160,7 @@ def service_summary_snippet(service: str) -> str:
 
 
 def summary_snippet(dataset: str) -> str:
-    """The install, credentials and licence rows of the overview's table."""
+    """The install, credentials and licence rows of a dataset page's opening table."""
     services = sorted({s for s, _ in _retrievals(dataset)})
     extras = [s for s in services if s in _extras()]
     install = " or ".join(f'`pip install "xharvest[{e}] @ {SOURCE}"`' for e in extras)

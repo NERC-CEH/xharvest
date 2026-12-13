@@ -1,8 +1,10 @@
-"""Draw each connector's standardisation graph for its `standardise.md` page.
+"""Draw each connector's standardisation graph for its page.
 
 Run through `just graphs`, which `just docs` runs before each build. Writes
-`docs/_generated/graphs/<dataset>.html`, which the page includes and which is
-not committed. Needs the `docs` dependency group and the Graphviz `dot` binary.
+`docs/_generated/graphs/<dataset>.html`, which the dataset's page includes, and
+`actions.md`, the table of what each action means, which `docs/output.md`
+includes; neither is committed. Needs the `docs` dependency group and the
+Graphviz `dot` binary.
 
 The fragment holds the graph, drawn with dotdoc: each node is filled by its
 action, with Hamilton's legend as the key, its name links to its entry in the
@@ -72,9 +74,16 @@ def fragment(modules: tuple[ModuleType, ...]) -> str:
     return graph_html(digraph(modules), controls=True, dark=DARK) + "\n"
 
 
+def actions() -> str:
+    """A markdown table of each action and what it means."""
+    rows = [f"| `{action}` | {meaning} |" for action, meaning in _graph.ACTIONS.items()]
+    return "\n".join(["| Action | Means |", "|---|---|", *rows]) + "\n"
+
+
 def main() -> None:
-    """Write every provider's fragment."""
+    """Write every provider's fragment, and the table of actions."""
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "actions.md").write_text(actions())
     for name, modules in GRAPHS.items():
         (OUT / f"{name}.html").write_text(fragment(modules))
 

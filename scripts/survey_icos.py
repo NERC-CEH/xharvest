@@ -1,4 +1,4 @@
-"""Survey every current ICOS ETC L2 archive, for `docs/datasets/icos-etc/data.md`.
+"""Survey every current ICOS ETC L2 archive, for `docs/datasets/icos-etc.md`.
 
 Run through `just survey-icos`, or by hand from the repository root:
 
@@ -12,10 +12,10 @@ whole archives; a full survey reads about 60 MB, in a few minutes. Files go to
 `CACHE` (default `.cache/icos-survey`), one directory per station, and are read
 again only when the portal's SHA-256 for the archive changes.
 
-It then prints, as markdown, every figure `data.md` gives, section by section,
+It then prints, as markdown, every figure the page gives, section by section,
 running the standardisation's own nodes on each archive where they apply. When
-a figure printed here differs from `data.md`, the provider has revised its data,
-or `data.md` is out of date.
+a figure printed here differs from the page, the provider has revised its data,
+or the page is out of date.
 """
 
 import collections
@@ -125,7 +125,7 @@ def _md5(path: Path) -> str:
 
 
 def report(found: dict[str, Path]) -> None:
-    """Print every figure `data.md` gives."""
+    """Print every figure the page gives."""
     have = {s: d for s, d in found.items() if (d / "ancillary.csv").exists()}
     texts = {
         d: pl.ArchiveText(
