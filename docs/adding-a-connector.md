@@ -113,7 +113,7 @@
 - Each package has one page: `docs/datasets/<name>.md` for a dataset or a package that is both, `docs/services/<name>.md` for a service that is not also a dataset.
 - A dataset's page has these sections, in this order: Fetch, Standardise (with Variables), About the data, Citing the data, Using with catena, How standardisation works, Reference.
 - A service's page has: List and fetch, a section per product, Reference.
-- Copy the [COSMOS-UK](datasets/cosmos-uk.md) or [ICOS Carbon Portal](services/icoscp.md) page, and add it to the `zensical.toml` nav (a package that is both goes under Datasets only), to the table in `docs/index.md`, and to `PAGES` in `tests/test_docs.py`, which fails until you do.
+- Copy the [COSMOS-UK](datasets/cosmos-uk.md) or [ICOS Carbon Portal](services/icoscp.md) page, and add it to the `zensical.toml` nav (a package that is both goes under Datasets only), to the table in `docs/index.md`, and to `PAGES` in `tests/test_docs.py`; the tests fail until all three are done.
 - Say only what differs from [Standardised files](output.md) and [Using with catena](catena.md); add to those pages anything every dataset shares.
 - A page is generated from the code and the fixtures wherever it can be, so it cannot drift from them.
 - `just docs` writes the generated parts to `docs/_generated/`, which is not committed, and the page includes them with `--8<--`:
@@ -136,5 +136,4 @@
 ## Before opening the pull request
 
 - [ ] `uv run just` passes, and `uv run just test-live` passes against the real API.
-- [ ] The table in `docs/index.md` lists the package; the tests check the rest of the docs.
 - [ ] Anything this connector settled that the next one should follow is added to this page.

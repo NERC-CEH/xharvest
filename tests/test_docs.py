@@ -43,6 +43,11 @@ def test_every_package_has_pages():
     assert sorted(PAGES) == sorted(PACKAGES)
 
 
+def test_the_home_page_links_every_package():
+    links = set(re.findall(r"\]\(([^)#]+)", (DOCS / "index.md").read_text()))
+    assert sorted(set(PAGES.values()) - links) == []
+
+
 def test_every_package_page_is_a_package():
     found = [*(DOCS / "datasets").rglob("*"), *(DOCS / "services").rglob("*")]
     assert sorted(str(p.relative_to(DOCS)) for p in found) == sorted(PAGES.values())
